@@ -1,0 +1,344 @@
+/* ==========================================================================
+   Monopoly — main menu & hero artwork (gold coin, hotel, deed cards, dice)
+   ========================================================================== */
+
+.menu-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 22px clamp(18px, 4.6vw, 68px) 16px;
+  padding-top: max(22px, var(--safe-top));
+}
+
+.menu-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.menu-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.menu-hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: clamp(16px, 3.6vw, 60px);
+  padding: clamp(16px, 3vh, 38px) 0 12px;
+}
+
+.hero-copy { max-width: 690px; min-width: 0; }
+
+.hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3.3rem, 7.4vw, 7.2rem);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  margin: 17px 0 20px;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
+}
+.title-mono { color: #fbf4e2; text-shadow: 0 2px 0 rgba(60, 40, 10, 0.5); }
+.title-poly {
+  background: linear-gradient(180deg, #ff6a70 0%, #e22633 42%, #a80f1b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #d61f2c;
+  filter: drop-shadow(0 2px 0 rgba(60, 8, 12, 0.65));
+}
+
+.hero-lead {
+  font-size: clamp(1.22rem, 2.1vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.hero-lead span {
+  background: linear-gradient(90deg, #f6dc8f, #e2b44b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  margin-top: 12px;
+  max-width: 520px;
+  font-size: clamp(0.92rem, 1.25vw, 1.02rem);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 11px;
+  margin-top: clamp(20px, 3.2vh, 32px);
+}
+.hero-ctas .btn-xl { min-width: min(100%, 292px); }
+.hero-ctas .btn-ghost.btn-lg { min-width: 136px; }
+
+.feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+.feature-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 246, 222, 0.05);
+  border: 1px solid var(--line);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.feature-chips li span { font-size: 0.86rem; }
+
+/* ---------- Hero deal stage ---------- */
+
+.hero-art { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.deal-stage {
+  position: relative;
+  width: min(100%, 560px);
+  aspect-ratio: 1 / 1;
+  isolation: isolate;
+}
+.deal-stage::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 42% 38%, rgba(233, 194, 90, 0.26), rgba(20, 80, 56, 0.2) 46%, transparent 70%);
+  filter: blur(26px);
+}
+.deal-stage::after {
+  content: '';
+  position: absolute;
+  left: 6%; right: 6%; bottom: 5%;
+  height: 9%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5), transparent 70%);
+  filter: blur(8px);
+}
+
+.stage-rays {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(233, 194, 90, 0.2) 0deg 6deg, transparent 6deg 13deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.75) 46%, transparent 68%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.75) 46%, transparent 68%);
+  animation: stageSpin 90s linear infinite;
+}
+@keyframes stageSpin { to { transform: rotate(360deg); } }
+
+.big-coin {
+  position: absolute;
+  left: 7%;
+  top: 8%;
+  width: 42%;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fcecae 0%, #f2d074 24%, #d8a63f 54%, #ab7922 80%, #7d5414 100%);
+  border: 3px solid #8a5f16;
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 243, 200, 0.55),
+    inset 0 0 0 7px rgba(122, 82, 16, 0.4),
+    inset -12px -16px 30px rgba(90, 55, 10, 0.5),
+    0 20px 40px rgba(0, 0, 0, 0.45),
+    0 0 60px rgba(233, 194, 90, 0.28);
+  animation: floaty 7s ease-in-out infinite;
+}
+.coin-ring {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 2px dashed rgba(90, 58, 12, 0.5);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), transparent 60%);
+  pointer-events: none;
+}
+.coin-symbol {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3.2rem, 7vw, 5.6rem);
+  line-height: 1;
+  color: #5a3a0c;
+  text-shadow: 0 2px 0 rgba(255, 240, 190, 0.55), 0 -1px 0 rgba(60, 35, 5, 0.4);
+}
+
+/* ---------- Hotel ---------- */
+
+.hotel {
+  position: absolute;
+  right: 4%;
+  bottom: 15%;
+  z-index: 2;
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.42));
+  animation: floaty 6.4s ease-in-out -1.6s infinite;
+}
+.hotel-sign {
+  position: relative;
+  z-index: 3;
+  margin-bottom: -2px;
+  padding: 0.32em 1.1em 0.36em;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #e3323e 0%, #c8102e 55%, #9c0d20 100%);
+  border: 2px solid #f7efdc;
+  box-shadow: 0 0 0 1.5px #17140f, 0 4px 0 rgba(0, 0, 0, 0.35);
+  color: #fff8e8;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(0.58rem, 1.2vw, 0.82rem);
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.hotel-roof {
+  width: 90%;
+  height: clamp(16px, 3vw, 28px);
+  background: linear-gradient(180deg, #33402c 0%, #1d2718 100%);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.hotel-body {
+  position: relative;
+  width: 84%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(4px, 0.9vw, 8px);
+  padding: clamp(8px, 1.6vw, 14px) clamp(8px, 1.6vw, 14px) 0;
+  background: linear-gradient(180deg, #f7ecd2 0%, #e3cfa6 60%, #cfb787 100%);
+  border: 2px solid #17140f;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+.h-window {
+  aspect-ratio: 1 / 1.12;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #fff0b8 0%, #f3bf55 55%, #c98c2c 100%);
+  border: 2px solid #17140f;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 249, 224, 0.55), 0 0 8px rgba(255, 214, 120, 0.35);
+}
+.h-window:nth-child(3n) { background: linear-gradient(180deg, #d9e8ea 0%, #9dbcc4 55%, #6d8f99 100%); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5); }
+.hotel-door {
+  grid-column: 2 / span 2;
+  justify-self: center;
+  width: 64%;
+  height: clamp(16px, 3.2vw, 28px);
+  margin-top: 1px;
+  border: 2px solid #17140f;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, #8a1c22 0%, #4c0d12 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 220, 160, 0.25);
+}
+.hotel-base {
+  width: 100%;
+  height: clamp(8px, 1.4vw, 13px);
+  border-radius: 3px 3px 8px 8px;
+  background: linear-gradient(180deg, #2a241c 0%, #14110d 100%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Floating deed cards & dice ---------- */
+
+.float-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(252, 246, 232, 0.96);
+  border: 1px solid rgba(23, 20, 15, 0.55);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+}
+.float-card-a {
+  right: -1%;
+  bottom: 3%;
+  transform: rotate(3deg);
+  animation: cardFloatA 7s ease-in-out infinite;
+}
+.float-card-b {
+  left: -1%;
+  top: 7%;
+  transform: rotate(-4deg);
+  animation: cardFloatB 6.4s ease-in-out -1.8s infinite;
+}
+@keyframes cardFloatA { 0%, 100% { transform: rotate(3deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-10px); } }
+@keyframes cardFloatB { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-2.5deg) translateY(-9px); } }
+
+.fc-band { width: 10px; flex: 0 0 auto; }
+.fc-body { padding: 9px 14px 9px 11px; display: flex; flex-direction: column; gap: 1px; }
+.fc-body small { font-size: 0.56rem; font-weight: 700; letter-spacing: 0.14em; color: #7a6a4f; }
+.fc-body strong { font-size: 0.94rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.fc-body span { font-size: 0.68rem; color: #5a5042; }
+.fc-coin {
+  width: 40px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #f6dc8f, #d6a63c);
+  color: var(--gold-ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1rem;
+  flex: 0 0 auto;
+  border-right: 1px solid rgba(23, 20, 15, 0.35);
+}
+.float-card-b .fc-body strong { color: #0d6b3a; font-size: 1.02rem; font-weight: 700; }
+
+.float-dice {
+  position: absolute;
+  left: 8%;
+  bottom: 7%;
+  z-index: 3;
+  display: flex;
+  gap: 7px;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+}
+.fd-die {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: linear-gradient(150deg, #fffaf0, #e9dfca);
+  color: #1c1813;
+  font-size: 1.35rem;
+  line-height: 1;
+  border: 1.5px solid #17140f;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 0 #a3947a;
+}
+.float-dice .fd-die:nth-child(2) { transform: translateY(8px) rotate(9deg); }
+
+.menu-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  padding-top: 10px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.footer-tag { color: var(--text-2); }

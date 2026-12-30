@@ -1,0 +1,153 @@
+/* ==========================================================================
+   Monopoly — modals: title-deed property info, rules, pause menu, confirm,
+   results
+   ========================================================================== */
+
+/* ---------- Property / tile details (classic paper deed) ---------- */
+
+.modal-property {
+  width: min(100%, 480px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(180deg, #fdf8ea 0%, #f6ecd4 55%, #eddfc0 100%);
+  border: 2px solid #17140f;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.66), inset 0 0 0 2px #fbf5e6, inset 0 0 50px rgba(120, 90, 40, 0.1);
+}
+.prop-banner { height: 18px; background: var(--gcolor, #b9a98a); border-bottom: 2px solid #17140f; }
+.prop-head { padding: 18px 22px 8px; }
+.prop-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.prop-head .kicker { margin-bottom: 4px; color: #9a1b22; }
+.modal-property h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); line-height: 1.12; color: var(--ink); }
+.prop-close { position: absolute; top: 28px; right: 16px; z-index: 2; background: rgba(23, 20, 15, 0.08); border-color: rgba(23, 20, 15, 0.2); color: var(--ink); }
+.prop-close:hover { background: rgba(23, 20, 15, 0.16); color: var(--ink); }
+.prop-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  background: rgba(23, 20, 15, 0.06);
+  border: 1px solid rgba(23, 20, 15, 0.2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.prop-owner .mini-token { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 0.76rem; background: color-mix(in srgb, var(--pcolor) 24%, #f7eed9); border: 1.5px solid var(--pcolor); }
+.prop-owner.unowned { padding-left: 10px; color: #7a6a4f; }
+.prop-body { padding: 8px 22px 22px; }
+.modal-property p, .modal-property p strong, .modal-property p b { color: #3f372b; }
+.modal-property .prop-desc strong { color: #8a1a1f; font-weight: 800; }
+.modal-property .hint { color: #6f6049 !important; }
+.prop-desc { font-size: 0.86rem; line-height: 1.55; color: #3f372b; }
+.prop-stats { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.prop-stat { flex: 1 1 90px; padding: 8px 10px; border-radius: 12px; background: rgba(23, 20, 15, 0.05); border: 1px solid rgba(23, 20, 15, 0.13); }
+.prop-stat small { display: block; margin-bottom: 1px; font-size: 0.56rem; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: #7a6a4f; }
+.prop-stat strong { display: block; font-size: 0.9rem; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.prop-section-title { margin: 14px 0 7px; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #7a6a4f; }
+.rent-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 0.8rem; }
+.rent-table td { padding: 6px 9px; background: rgba(23, 20, 15, 0.045); }
+.rent-table td:first-child { border-radius: 9px 0 0 9px; color: var(--ink-2); }
+.rent-table td:last-child { border-radius: 0 9px 9px 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.rent-table tr.active td { background: rgba(233, 194, 90, 0.36); color: var(--ink); font-weight: 700; }
+.rent-table tr.active td:last-child { color: #8a5a12; }
+.prop-note { margin-top: 9px; padding: 8px 11px; border-radius: 11px; background: rgba(63, 143, 191, 0.1); border: 1px solid rgba(63, 143, 191, 0.28); font-size: 0.75rem; line-height: 1.45; color: #1f566e; }
+.prop-special-icon { width: 74px; height: 74px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 22px; font-size: 2rem; background: rgba(23, 20, 15, 0.06); border: 1px solid rgba(23, 20, 15, 0.15); }
+
+/* ---------- How to play ---------- */
+
+.modal-rules { width: min(100%, 830px); }
+.rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.rule-card { padding: 12px 13px; border-radius: 15px; background: rgba(255, 246, 222, 0.04); border: 1px solid var(--line); }
+.rule-card h4 { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 0.84rem; font-weight: 700; color: #fbf4e2; }
+.rule-card h4 span { font-size: 0.95rem; }
+.rule-card p, .rule-card li { font-size: 0.77rem; line-height: 1.52; color: var(--text-2); }
+.rule-card ul { display: flex; flex-direction: column; gap: 3px; padding-left: 15px; list-style: disc; }
+.rule-card li::marker { color: var(--gold); }
+.rule-card b { color: var(--text); }
+.rules-note { margin-top: 11px; padding: 10px 13px; border-radius: 13px; background: rgba(233, 194, 90, 0.08); border: 1px solid rgba(233, 194, 90, 0.22); font-size: 0.76rem; line-height: 1.55; color: #ffe8b4; }
+.rules-note b { color: #fff; }
+
+/* ---------- Pause menu ---------- */
+
+.modal-menu { width: min(100%, 430px); }
+.menu-list { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
+.menu-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: rgba(255, 246, 222, 0.045);
+  border: 1px solid var(--line);
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.menu-item-btn:hover { background: rgba(255, 246, 222, 0.09); border-color: var(--line-strong); transform: translateY(-1px); }
+.menu-item-btn small { display: block; margin-top: 1px; font-size: 0.68rem; font-weight: 500; color: var(--muted); line-height: 1.35; }
+.menu-item-icon { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; background: rgba(0, 0, 0, 0.28); font-size: 1rem; }
+.menu-item-btn.danger { color: #ffb8bf; border-color: rgba(232, 92, 102, 0.28); background: rgba(232, 92, 102, 0.07); }
+.menu-item-btn.danger:hover { background: rgba(232, 92, 102, 0.14); border-color: rgba(232, 92, 102, 0.42); }
+.menu-item-btn.primary { color: var(--gold-ink); background: linear-gradient(180deg, #f8e3a0, #ecc766 55%, #d3a33f); border-color: transparent; }
+.menu-item-btn.primary:hover { background: linear-gradient(180deg, #fbeab4, #f0d077 55%, #dbad4a); }
+.menu-item-btn.primary small { color: rgba(43, 29, 5, 0.72); }
+.menu-item-btn.primary .menu-item-icon { background: rgba(255, 255, 255, 0.32); }
+.pause-meta { margin-top: 12px; font-size: 0.7rem; color: var(--muted); text-align: center; line-height: 1.45; }
+
+/* ---------- Confirm ---------- */
+
+.modal-confirm { width: min(100%, 430px); }
+.confirm-icon { width: 54px; height: 54px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 17px; font-size: 1.55rem; background: rgba(233, 194, 90, 0.11); border: 1px solid rgba(233, 194, 90, 0.28); }
+.modal-confirm.danger .confirm-icon { background: rgba(232, 92, 102, 0.13); border-color: rgba(232, 92, 102, 0.3); }
+.modal-confirm .modal-actions { margin-top: 18px; }
+
+/* ---------- Results ---------- */
+
+.modal-results {
+  width: min(100%, 620px);
+  padding: 28px clamp(18px, 3.5vw, 32px) 24px;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(233, 194, 90, 0.24), transparent 56%),
+    linear-gradient(180deg, #1c4a36 0%, #0b2419 68%);
+  border-color: rgba(233, 194, 90, 0.42);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.66), 0 0 80px rgba(233, 194, 90, 0.13), inset 0 1px 0 rgba(255, 246, 222, 0.1);
+}
+.results-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.confetti { position: absolute; top: -16px; left: var(--x); width: 7px; height: 13px; border-radius: 2px; background: var(--c); opacity: 0; transform: rotate(var(--rot, 0deg)); animation: confettiFall var(--dur, 4s) linear var(--delay, 0s) infinite; }
+.results-inner { position: relative; z-index: 1; }
+.results-trophy { display: inline-block; font-size: clamp(3rem, 8vw, 4.2rem); line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 10px 24px rgba(233, 194, 90, 0.4)); animation: trophyBob 2.9s ease-in-out infinite; }
+.modal-results h2 { margin: 5px 0 6px; font-size: clamp(1.85rem, 4.4vw, 2.55rem); line-height: 1.1; letter-spacing: -0.015em; background: linear-gradient(180deg, #fff7e2, #e9c25a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.results-sub { max-width: 420px; margin: 0 auto !important; font-size: 0.88rem !important; color: var(--text-2) !important; }
+.results-winners { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 15px 0 4px; }
+.winner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 6px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pcolor) 17%, rgba(255, 246, 222, 0.045));
+  border: 1px solid color-mix(in srgb, var(--pcolor) 58%, transparent);
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+.winner-pill .crew-token { width: 30px; height: 30px; font-size: 0.92rem; }
+.results-list { display: flex; flex-direction: column; gap: 5px; margin: 14px 0 2px; text-align: left; }
+.result-row { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 13px; background: rgba(255, 246, 222, 0.045); border: 1px solid var(--line); }
+.result-row.winner { background: rgba(233, 194, 90, 0.08); border-color: rgba(233, 194, 90, 0.36); }
+.result-rank { width: 24px; flex: 0 0 auto; text-align: center; font-size: 0.76rem; font-weight: 800; color: var(--muted); }
+.result-row.winner .result-rank { color: var(--gold); }
+.result-row .crew-token { width: 30px; height: 30px; font-size: 0.92rem; }
+.result-name { flex: 1; min-width: 0; font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.result-name small { display: block; margin-top: 1px; font-size: 0.64rem; font-weight: 500; color: var(--muted); }
+.result-worth { flex: 0 0 auto; text-align: right; font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #f6e4b4; white-space: nowrap; }
+.result-worth small { display: block; font-size: 0.62rem; font-weight: 500; color: var(--muted); }
+.modal-results .modal-actions { position: relative; z-index: 1; margin-top: 14px; }
+.results-footnote { margin-top: 9px; font-size: 0.68rem; color: var(--muted); line-height: 1.45; }
