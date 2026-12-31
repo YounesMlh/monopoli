@@ -5,6 +5,8 @@
   const D = window.MonopolyData;
   const E = window.MonopolyEngine;
   const FX = window.MonopolyFX;
+  const I18n = window.MonopolyI18n;
+  const T = I18n.t;
   const Sound = FX.Sound;
 
   const SAVE_KEY = 'monopoly.save.v2';
@@ -67,6 +69,11 @@
     gotojail: { name: 'Go to Jail', sub: 'Do not pass GO', icon: '🚨' }
   };
 
+  function cornerMeta(type) {
+    const m = CORNER_META[type];
+    return m ? { icon: m.icon, name: T(m.name), sub: T(m.sub) } : null;
+  }
+
   function groupColor(groupId) {
     if (D.GROUPS[groupId]) return D.GROUPS[groupId].color;
     if (D.SPECIAL_GROUPS[groupId]) return D.SPECIAL_GROUPS[groupId].color;
@@ -116,9 +123,9 @@
     $$('[data-action="toggle-sound"]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
       const label = btn.querySelector('.sound-on-label');
-      if (label) label.textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off';
+      if (label) label.textContent = soundOn ? T('🔊 Sound on') : T('🔇 Sound off');
       else if (btn.classList.contains('icon-btn')) btn.textContent = soundOn ? '🔊' : '🔇';
-      btn.title = soundOn ? 'Sound on — tap to mute' : 'Sound off — tap to unmute';
+      btn.title = soundOn ? T('Sound on — tap to mute') : T('Sound off — tap to unmute');
       btn.setAttribute('aria-label', btn.title);
     });
   }
@@ -130,7 +137,7 @@
     updateSoundUI();
     if (ui.modal && ui.modal.type === 'menu') renderModal();
     if (soundOn) { Sound.unlock(); Sound.play('click'); }
-    toast(soundOn ? 'Sound on 🔊' : 'Sound off 🔇');
+    toast(soundOn ? T('Sound on 🔊') : T('Sound off 🔇'));
   }
 
   /* ------------------------------------------------------------------ */
@@ -201,12 +208,12 @@
     if (meta && active) {
       const mode = D.modeById(saved.settings && saved.settings.modeId);
       const alive = saved.players.filter(function (p) { return !p.bankrupt; }).length;
-      meta.textContent = mode.name + ' · Round ' + saved.round + ' · ' + alive + ' player' + (alive === 1 ? '' : 's');
+      meta.textContent = T('{0} · Round {1} · {2}', mode.name, saved.round, T(alive === 1 ? '{0} player' : '{0} players', alive));
     }
     const newBtn = $('#btn-new');
     if (newBtn) {
       const sub = newBtn.querySelector('.btn-sub');
-      if (sub) sub.textContent = active ? 'Starting fresh replaces your saved game' : '2–12 players · pass & play';
+      if (sub) sub.textContent = active ? T('Starting fresh replaces your saved game') : T('2–12 players · pass & play');
     }
     const installBtn = $('#btn-install');
     if (installBtn) installBtn.hidden = !ui.installPrompt;
@@ -239,13 +246,13 @@
     const usedByOthers = {};
     ui.setup.players.forEach(function (p, i) { if (i !== index) usedByOthers[p.token] = true; });
     return '<div class="token-picker" style="--pcolor:' + current.color + '">' +
-      '<div class="token-picker-label">Pick a token for Player ' + (index + 1) + '</div>' +
+      '<div class="token-picker-label">' + esc(T('Pick a token for Player {0}', index + 1)) + '</div>' +
       '<div class="token-grid">' +
       D.TOKENS.map(function (t) {
         const taken = !!usedByOthers[t.icon];
         return '<button type="button" class="token-option' + (current.token === t.icon ? ' selected' : '') + '"' +
           ' data-action="setup-token-pick" data-index="' + index + '" data-token="' + esc(t.icon) + '"' +
-          ' title="' + esc(t.name) + '" aria-label="' + esc(t.name) + '"' + (taken ? ' disabled' : '') + '>' + t.icon + '</button>';
+          ' title="' + esc(T(t.name)) + '" aria-label="' + esc(T(t.name)) + '"' + (taken ? ' disabled' : '') + '>' + t.icon + '</button>';
       }).join('') +
       '</div></div>';
   }
@@ -261,7 +268,7 @@
     const addBtn = $('#btn-add-player');
     if (addBtn) {
       addBtn.disabled = n >= D.MAX_PLAYERS;
-      addBtn.textContent = n >= D.MAX_PLAYERS ? 'Player limit reached (12)' : '+ Add player';
+      addBtn.textContent = n >= D.MAX_PLAYERS ? T('Player limit reached (12)') : T('+ Add player');
     }
 
     const listEl = $('#setup-players');
@@ -269,12 +276,12 @@
       listEl.innerHTML = players.map(function (p, i) {
         const open = setup.picking === i;
         return '<div class="player-row" style="--pcolor:' + p.color + '">' +
-          '<button type="button" class="token-btn" style="--pcolor:' + p.color + '" data-action="setup-token-toggle" data-index="' + i + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="Change token for player ' + (i + 1) + '">' +
-            '<span class="token-circle">' + p.token + '</span><span class="token-caret">Token ▾</span>' +
+          '<button type="button" class="token-btn" style="--pcolor:' + p.color + '" data-action="setup-token-toggle" data-index="' + i + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="' + esc(T('Change token for player {0}', i + 1)) + '">' +
+            '<span class="token-circle">' + p.token + '</span><span class="token-caret">' + esc(T('Token ▾')) + '</span>' +
           '</button>' +
           '<input class="player-name" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false"' +
-            ' data-setup-name="' + i + '" value="' + esc(p.name) + '" placeholder="Player ' + (i + 1) + '" aria-label="Player ' + (i + 1) + ' name">' +
-          '<button type="button" class="remove-player" data-action="setup-remove" data-index="' + i + '" aria-label="Remove player ' + (i + 1) + '"' + (n <= D.MIN_PLAYERS ? ' disabled' : '') + '>✕</button>' +
+            ' data-setup-name="' + i + '" value="' + esc(p.name) + '" placeholder="' + esc(T('Player {0}', i + 1)) + '" aria-label="' + esc(T('Player {0} name', i + 1)) + '">' +
+          '<button type="button" class="remove-player" data-action="setup-remove" data-index="' + i + '" aria-label="' + esc(T('Remove player {0}', i + 1)) + '"' + (n <= D.MIN_PLAYERS ? ' disabled' : '') + '>✕</button>' +
           (open ? tokenPickerHtml(i) : '') +
         '</div>';
       }).join('');
@@ -283,8 +290,8 @@
     const hint = $('#setup-hint');
     if (hint) {
       hint.textContent = setup.picking >= 0
-        ? 'Choose any available token below. Tokens must be unique.'
-        : 'Tip: tap the token button to change a player’s token. Names are optional — we’ll name them for you.';
+        ? T('Choose any available token below. Tokens must be unique.')
+        : T('Tip: tap the token button to change a player’s token. Names are optional — we’ll name them for you.');
     }
 
     const modesEl = $('#mode-options');
@@ -302,7 +309,7 @@
 
     const mode = D.modeById(setup.modeId);
     const sub = $('#setup-start-sub');
-    if (sub) sub.textContent = n + ' player' + (n === 1 ? '' : 's') + ' · ' + mode.name + ' · ' + mode.tag.toLowerCase();
+    if (sub) sub.textContent = T('{0} · {1} · {2}', T(n === 1 ? '{0} player' : '{0} players', n), mode.name, mode.tag.toLowerCase());
   }
 
   function setupAddPlayer() {
@@ -345,7 +352,7 @@
   function setupStart() {
     const setup = ui.setup;
     if (!setup || setup.players.length < D.MIN_PLAYERS) {
-      toast('Add at least ' + D.MIN_PLAYERS + ' players to start.', 'error');
+      toast(T('Add at least {0} players to start.', D.MIN_PLAYERS), 'error');
       return;
     }
     // Guarantee unique tokens even if the model was modified unexpectedly.
@@ -360,10 +367,10 @@
         type: 'confirm',
         tone: 'danger',
         icon: '🏁',
-        title: 'Replace your current game?',
-        message: 'You have a game in progress (Round ' + activeSave.round + ', ' + activeSave.players.length + ' players). Starting a new game will overwrite it.',
-        confirmLabel: 'Start new game',
-        cancelLabel: 'Keep my game',
+        title: T('Replace your current game?'),
+        message: T('You have a game in progress (Round {0}, {1} players). Starting a new game will overwrite it.', activeSave.round, activeSave.players.length),
+        confirmLabel: T('Start new game'),
+        cancelLabel: T('Keep my game'),
         onConfirm: function () { ui.modal = null; launchNewGame(); }
       };
       renderModal();
@@ -377,7 +384,7 @@
     if (!setup) return;
     const players = setup.players.map(function (p, i) {
       return {
-        name: (String(p.name || '').trim().slice(0, 18)) || ('Player ' + (i + 1)),
+        name: (String(p.name || '').trim().slice(0, 18)) || T('Player {0}', i + 1),
         token: p.token,
         color: p.color
       };
@@ -385,7 +392,7 @@
     try {
       state = E.createGame({ players: players, modeId: setup.modeId });
     } catch (err) {
-      toast(err.message || 'Could not start the game.', 'error');
+      toast(err.message || T('Could not start the game.'), 'error');
       return;
     }
     savedModeId = setup.modeId;
@@ -402,7 +409,7 @@
     saveGame();
     showScreen('game');
     Sound.play('turn');
-    toast('Round 1 — ' + state.players[state.active].name + ' starts!', 'success');
+    toast(T('Round 1 — {0} starts!', state.players[state.active].name), 'success');
   }
 
   /* ------------------------------------------------------------------ */
@@ -430,6 +437,7 @@
     const words = String(text || '').split(/\s+/);
     let longest = 0;
     for (let k = 0; k < words.length; k++) longest = Math.max(longest, words[k].length);
+    if (longest >= 14) return ' name-xxlong';
     if (longest >= 12) return ' name-xlong';
     if (longest >= 10) return ' name-long';
     return '';
@@ -447,7 +455,7 @@
     let inner = '';
 
     if (s.type === 'go' || s.type === 'jail' || s.type === 'parking' || s.type === 'gotojail') {
-      const meta = CORNER_META[s.type];
+      const meta = cornerMeta(s.type);
       classes.push('space-corner', 'space-' + s.type);
       inner = '<div class="space-body"><span class="corner-icon" aria-hidden="true">' + meta.icon + '</span>' +
         '<span class="corner-name">' + esc(meta.name) + '</span><span class="corner-sub">' + esc(meta.sub) + '</span></div>';
@@ -465,7 +473,7 @@
         '<span class="space-name' + fitClass(s.short) + '">' + esc(s.short) + '</span><span class="space-price">' + money(s.price) + '</span></div>';
     } else {
       classes.push('space-special', 'space-' + s.type);
-      const sub = s.type === 'tax' ? money(s.amount) : 'Draw';
+      const sub = s.type === 'tax' ? money(s.amount) : T('Draw');
       const icon = s.icon;
       inner = '<span class="space-band" aria-hidden="true"></span>' +
         '<div class="space-body"><span class="space-icon" aria-hidden="true">' + icon + '</span>' +
@@ -476,9 +484,9 @@
       classes.push('owned');
       if (own.mortgaged) classes.push('mortgaged');
       styles.push('--owner-color:' + owner.color);
-      aria += ', owned by ' + owner.name + (own.mortgaged ? ', mortgaged' : '');
+      aria += ', ' + T('owned by {0}', owner.name) + (own.mortgaged ? ', ' + T('mortgaged') : '');
       if (s.type === 'property' && own.houses > 0) {
-        aria += ', ' + (own.houses === 5 ? 'hotel' : own.houses + ' house' + (own.houses > 1 ? 's' : ''));
+        aria += ', ' + (own.houses === 5 ? T('hotel') : T(own.houses > 1 ? '{0} houses' : '{0} house', own.houses));
         inner += '<div class="space-buildings" aria-hidden="true">' +
           (own.houses === 5 ? '<span class="hotel-star">★</span>' : new Array(own.houses + 1).join('<span class="hab-dot"></span>')) +
           '</div>';
@@ -522,18 +530,18 @@
     let status = '';
     if (state.phase === 'gameover' && state.result) {
       const names = state.result.winnerIds.map(function (id) { return playerOf(id) ? playerOf(id).name : ''; }).join(' & ');
-      status = '<div class="center-status" style="--pcolor:#c8102e"><span class="cs-token" aria-hidden="true">🏆</span><span class="cs-dot"></span><span>' + esc(names) + ' wins!</span></div>';
+      status = '<div class="center-status" style="--pcolor:#c8102e"><span class="cs-token" aria-hidden="true">🏆</span><span class="cs-dot"></span><span>' + esc(T('{0} wins!', names)) + '</span></div>';
     } else {
       const cur = E.currentPlayer(state);
       if (cur) {
         status = '<div class="center-status" style="--pcolor:' + cur.color + '"><span class="cs-token" aria-hidden="true">' + cur.token + '</span>' +
-          '<span class="cs-dot"></span><span>' + esc(cur.name) + '’s turn</span></div>';
+          '<span class="cs-dot"></span><span>' + esc(T('{0}’s turn', cur.name)) + '</span></div>';
       }
     }
     html += '<div class="board-center" aria-hidden="true">' +
       '<div class="center-rays"></div>' +
       '<div class="center-ribbon"><span>MONOPOLY</span></div>' +
-      '<div class="center-sub">PROPERTY TRADING GAME</div>' +
+      '<div class="center-sub">' + esc(T('PROPERTY TRADING GAME')) + '</div>' +
       '<div class="center-skyline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
       status + '</div>';
     return html;
@@ -568,14 +576,14 @@
     if (!el) return;
     const cur = state.phase === 'gameover' ? null : E.currentPlayer(state);
     const note = $('#alive-count');
-    if (note) note.textContent = E.alivePlayers(state).length + ' in play';
+    if (note) note.textContent = T('{0} in play', E.alivePlayers(state).length);
     el.innerHTML = state.players.map(function (p) {
       const isCur = !!(cur && cur.id === p.id);
       const props = p.bankrupt ? [] : E.ownedBy(state, p.id);
-      let status = 'Waiting';
-      if (p.bankrupt) status = '💀 Bankrupt';
-      else if (isCur) status = p.inJail ? '🚔 In Jail — turn' : '🎯 Active turn';
-      else if (p.inJail) status = '🚔 In Jail';
+      let status = T('Waiting');
+      if (p.bankrupt) status = T('💀 Bankrupt');
+      else if (isCur) status = p.inJail ? T('🚔 In Jail — turn') : T('🎯 Active turn');
+      else if (p.inJail) status = T('🚔 In Jail');
       const pips = props.map(function (id) {
         const s = D.getSpace(id);
         const own = state.owned[id];
@@ -585,8 +593,8 @@
         return '<span class="' + cls + '" style="--c:' + groupColor(s.group) + '" title="' + esc(s.name) + '"></span>';
       }).join('');
       const metaRight = props.length
-        ? '<span class="crew-props" aria-label="' + props.length + ' propert' + (props.length === 1 ? 'y' : 'ies') + '">' + pips + '</span>'
-        : '<span class="crew-no-props">' + (p.bankrupt ? 'out' : 'no property') + '</span>';
+        ? '<span class="crew-props" aria-label="' + esc(T(props.length === 1 ? '{0} property' : '{0} properties', props.length)) + '">' + pips + '</span>'
+        : '<span class="crew-no-props">' + esc(p.bankrupt ? T('out') : T('no property')) + '</span>';
       return '<div class="crew-card' + (isCur ? ' current' : '') + (p.bankrupt ? ' bankrupt' : '') + '" style="--pcolor:' + p.color + '" data-player="' + p.id + '">' +
         '<div class="crew-top">' +
           '<span class="crew-token" aria-hidden="true">' + p.token + '</span>' +
@@ -594,7 +602,7 @@
           '<span class="crew-status' + (p.inJail && !p.bankrupt ? ' jail' : '') + '">' + status + '</span></div>' +
           '<span class="crew-cash">' + (p.bankrupt ? '—' : money(p.cash)) + '</span>' +
         '</div>' +
-        '<div class="crew-meta"><span>Net <strong>' + (p.bankrupt ? '—' : money(E.netWorth(state, p.id))) + '</strong></span>' + metaRight + '</div>' +
+        '<div class="crew-meta"><span>' + esc(T('Net')) + ' <strong>' + (p.bankrupt ? '—' : money(E.netWorth(state, p.id))) + '</strong></span>' + metaRight + '</div>' +
       '</div>';
     }).join('');
 
@@ -615,28 +623,34 @@
     const pips = PIPS[value] || [];
     let cells = '';
     for (let c = 1; c <= 9; c++) cells += '<i class="' + (pips.indexOf(c) >= 0 ? 'pip' : '') + '"></i>';
-    return '<div class="die" data-die="' + idx + '" role="img" aria-label="Die showing ' + value + '">' + cells + '</div>';
+    return '<div class="die" data-die="' + idx + '" role="img" aria-label="' + esc(T('Die showing {0}', value)) + '">' + cells + '</div>';
   }
 
   function gameOverConsoleHtml() {
     const r = state.result || { winnerIds: [], winningWorth: 0, round: state.round };
     const winners = (r.winnerIds || []).map(function (id) { return playerOf(id); }).filter(Boolean);
-    const names = winners.map(function (w) { return w.name; }).join(' & ') || 'Nobody';
+    const names = winners.map(function (w) { return w.name; }).join(' & ') || T('Nobody');
     const rounds = r.round || state.round;
     return '<div class="turn-head" style="--pcolor:#ffd166">' +
         '<div class="turn-avatar" aria-hidden="true">🏆</div>' +
-        '<div class="turn-who"><span class="turn-kicker">Game over</span>' +
-        '<div class="turn-name">' + esc(names) + (winners.length > 1 ? ' share the crown' : ' wins!') + '</div></div>' +
-        '<div class="turn-cash"><span>NET WORTH</span><strong>' + money(r.winningWorth || 0) + '</strong></div>' +
+        '<div class="turn-who"><span class="turn-kicker">' + esc(T('Game over')) + '</span>' +
+        '<div class="turn-name">' + esc(T(winners.length > 1 ? '{0} share the crown' : '{0} wins!', names)) + '</div></div>' +
+        '<div class="turn-cash"><span>' + esc(T('NET WORTH')) + '</span><strong>' + money(r.winningWorth || 0) + '</strong></div>' +
       '</div>' +
-      '<div class="prompt">The dust has settled after <strong>' + rounds + ' round' + (rounds === 1 ? '' : 's') + '</strong>. Count the cash, houses and properties.</div>' +
+      '<div class="prompt">' + T('The dust has settled after {0}. Count the cash, houses and properties.', '<strong>' + esc(T(rounds === 1 ? '{0} round' : '{0} rounds', rounds)) + '</strong>') + '</div>' +
       '<div class="turn-actions">' +
-        '<button type="button" class="btn btn-primary turn-primary" data-action="view-results">View final results</button>' +
+        '<button type="button" class="btn btn-primary turn-primary" data-action="view-results">' + esc(T('View final results')) + '</button>' +
         '<div class="action-row">' +
-          '<button type="button" class="btn btn-secondary btn-lg" data-action="rematch">Rematch same players</button>' +
-          '<button type="button" class="btn btn-ghost btn-lg" data-action="menu-new-game">New players</button>' +
+          '<button type="button" class="btn btn-secondary btn-lg" data-action="rematch">' + esc(T('Rematch same players')) + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-lg" data-action="menu-new-game">' + esc(T('New players')) + '</button>' +
         '</div>' +
       '</div>';
+  }
+
+  function roundText() {
+    return state.settings.modeType === 'rounds'
+      ? T('Round {0} of {1}', state.round, state.settings.maxRounds)
+      : T('Round {0}', state.round);
   }
 
   function renderConsole() {
@@ -651,29 +665,29 @@
 
     const canManage = state.phase === 'roll' || state.phase === 'action';
     const canTrade = canManage && !state.pendingCard && !state.pendingTrade && E.alivePlayers(state).length > 1;
-    const kicker = (p.inJail ? 'In Jail · ' : '') + 'Round ' + state.round + (state.settings.modeType === 'rounds' ? ' of ' + state.settings.maxRounds : '');
+    const kicker = (p.inJail ? T('In Jail') + ' · ' : '') + roundText();
 
     /* --- dice row --- */
     let diceHtml, totalText, noteText, noteCls = '';
     if (state.dice) {
       diceHtml = dieHtml(state.dice[0], 0) + dieHtml(state.dice[1], 1);
-      totalText = (state.dice[0] + state.dice[1]) + ' total';
+      totalText = T('{0} total', state.dice[0] + state.dice[1]);
     } else {
       diceHtml = '<div class="die die-empty" data-die="0" aria-hidden="true">?</div><div class="die die-empty" data-die="1" aria-hidden="true">?</div>';
-      totalText = p.inJail ? 'In Jail' : 'Your roll';
+      totalText = p.inJail ? T('In Jail') : T('Your roll');
     }
     if (p.inJail && state.phase === 'roll') {
       noteText = p.jailTurns >= 2
-        ? 'Third attempt: roll doubles, or pay the ' + money(state.settings.jailFine) + ' fine and move.'
-        : 'Roll doubles to break out (attempt ' + (p.jailTurns + 1) + ' of 3).';
+        ? T('Third attempt: roll doubles, or pay the {0} fine and move.', money(state.settings.jailFine))
+        : T('Roll doubles to break out (attempt {0} of 3).', p.jailTurns + 1);
     } else if (state.phase === 'roll' && state.turn.doubles) {
-      noteText = state.doublesCount >= 2 ? 'Doubles again — but a third in a row means Jail!' : 'Doubles! Roll again.';
+      noteText = state.doublesCount >= 2 ? T('Doubles again — but a third in a row means Jail!') : T('Doubles! Roll again.');
       noteCls = 'doubles';
     } else if (state.dice) {
       const dbl = state.dice[0] === state.dice[1];
-      noteText = dbl ? 'Doubles rolled.' : 'Move ' + (state.dice[0] + state.dice[1]) + ' spaces around the board.';
+      noteText = dbl ? T('Doubles rolled.') : T('Move {0} spaces around the board.', state.dice[0] + state.dice[1]);
     } else {
-      noteText = 'Roll two dice and make your move.';
+      noteText = T('Roll two dice and make your move.');
     }
 
     /* --- prompt & actions per phase --- */
@@ -682,81 +696,81 @@
     const space = D.getSpace(p.pos);
 
     if (state.pendingCard) {
-      prompt = 'A card is waiting — resolve it to continue your turn.';
+      prompt = T('A card is waiting — resolve it to continue your turn.');
     } else if (state.pendingTrade) {
       const partner = playerOf(state.pendingTrade.toId);
-      prompt = 'Waiting for <strong>' + esc(partner ? partner.name : 'your partner') + '</strong> to answer the trade offer.';
-      body = '<button type="button" class="btn btn-primary turn-primary" data-action="view-offer">View trade offer</button>';
+      prompt = T('Waiting for {0} to answer the trade offer.', '<strong>' + esc(partner ? partner.name : T('your partner')) + '</strong>');
+      body = '<button type="button" class="btn btn-primary turn-primary" data-action="view-offer">' + esc(T('View trade offer')) + '</button>';
     } else if (state.phase === 'buy' && state.pendingBuy) {
       const s = D.getSpace(state.pendingBuy.spaceId);
       const gcolor = groupColor(s.group);
-      const gname = D.getSpaceTypeLabel(s);
-      let rentText = 'Rent 4× dice (10× with both utilities)';
-      if (s.type === 'property') rentText = 'Base rent ' + money(s.rent[0]);
-      else if (s.type === 'transport') rentText = 'Rent ' + money(25) + '–' + money(200);
+      const gname = T(D.getSpaceTypeLabel(s));
+      let rentText = T('Rent 4× dice (10× with both utilities)');
+      if (s.type === 'property') rentText = T('Base rent {0}', money(s.rent[0]));
+      else if (s.type === 'transport') rentText = T('Rent {0}–{1}', money(25), money(200));
       const canAfford = p.cash >= s.price;
-      prompt = '<strong>' + esc(p.name) + '</strong>, <span class="prompt-gold">' + esc(s.name) + '</span> is up for sale. Buy it or pass?';
+      prompt = T('{0}, {1} is up for sale. Buy it or pass?', '<strong>' + esc(p.name) + '</strong>', '<span class="prompt-gold">' + esc(s.name) + '</span>');
       body = '<div class="buy-card" style="--gcolor:' + gcolor + '">' +
           '<span class="buy-band" aria-hidden="true"></span>' +
           '<div class="buy-info"><div class="buy-group">' + esc(gname) + '</div>' +
           '<div class="buy-name">' + esc(s.name) + '</div>' +
-          '<div class="buy-stats"><span>Price <b>' + money(s.price) + '</b></span><span>' + rentText + '</span>' +
-          '<span>You have <b>' + money(p.cash) + '</b></span></div></div>' +
+          '<div class="buy-stats"><span>' + T('Price <b>{0}</b>', money(s.price)) + '</span><span>' + rentText + '</span>' +
+          '<span>' + T('You have <b>{0}</b>', money(p.cash)) + '</span></div></div>' +
         '</div>' +
         '<div class="action-row">' +
-          '<button type="button" class="btn btn-primary btn-lg" data-action="buy-property" data-autofocus' + (canAfford ? '' : ' disabled') + '>Buy for ' + money(s.price) + '</button>' +
-          '<button type="button" class="btn btn-ghost btn-lg" data-action="pass-buy">Pass</button>' +
+          '<button type="button" class="btn btn-primary btn-lg" data-action="buy-property" data-autofocus' + (canAfford ? '' : ' disabled') + '>' + esc(T('Buy for {0}', money(s.price))) + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-lg" data-action="pass-buy">' + esc(T('Pass')) + '</button>' +
         '</div>';
     } else if (state.phase === 'debt' && state.pendingDebt) {
       const debt = state.pendingDebt;
       const canPay = p.cash >= debt.amount;
-      prompt = '<span class="prompt-warn">' + esc(p.name) + '</span> owes <strong>' + money(debt.amount) + '</strong> — ' + esc(debt.reason) + '.';
+      prompt = T('{0} owes {1} — {2}.', '<span class="prompt-warn">' + esc(p.name) + '</span>', '<strong>' + money(debt.amount) + '</strong>', esc(debt.reason));
       body = '<div class="action-row">' +
-          '<button type="button" class="btn btn-primary btn-lg" data-action="debt-pay"' + (canPay ? '' : ' disabled') + '>Pay ' + money(debt.amount) + '</button>' +
-          '<button type="button" class="btn btn-secondary btn-lg" data-action="debt-manage">Manage assets</button>' +
+          '<button type="button" class="btn btn-primary btn-lg" data-action="debt-pay"' + (canPay ? '' : ' disabled') + '>' + esc(T('Pay {0}', money(debt.amount))) + '</button>' +
+          '<button type="button" class="btn btn-secondary btn-lg" data-action="debt-manage">' + esc(T('Manage assets')) + '</button>' +
         '</div>';
     } else if (state.phase === 'roll') {
       if (p.inJail) {
         const fine = state.settings.jailFine;
         const canFine = p.cash >= fine;
-        prompt = '<strong>' + esc(p.name) + '</strong> is in <span class="prompt-gold">Jail</span>. Roll doubles to escape, pay the fine, or use a Get Out of Jail Free card.';
-        body = '<button type="button" class="btn btn-primary turn-primary" data-action="roll-dice" data-autofocus>Roll for doubles <span aria-hidden="true">🎲</span></button>' +
+        prompt = T('{0} is in {1}. Roll doubles to escape, pay the fine, or use a Get Out of Jail Free card.', '<strong>' + esc(p.name) + '</strong>', '<span class="prompt-gold">' + T('Jail') + '</span>');
+        body = '<button type="button" class="btn btn-primary turn-primary" data-action="roll-dice" data-autofocus>' + esc(T('Roll for doubles')) + ' <span aria-hidden="true">🎲</span></button>' +
           '<div class="action-row">' +
-            '<button type="button" class="btn btn-ghost" data-action="pay-jail-fine"' + (canFine ? '' : ' disabled') + ' title="Pay ' + money(fine) + ' to leave Jail">Pay ' + money(fine) + ' fine</button>' +
-            '<button type="button" class="btn btn-ghost" data-action="use-jail-card"' + (p.jailCards > 0 ? '' : ' disabled') + '>Use card' + (p.jailCards > 0 ? ' (' + p.jailCards + ')' : '') + '</button>' +
+            '<button type="button" class="btn btn-ghost" data-action="pay-jail-fine"' + (canFine ? '' : ' disabled') + ' title="' + esc(T('Pay {0} to leave Jail', money(fine))) + '">' + esc(T('Pay {0} fine', money(fine))) + '</button>' +
+            '<button type="button" class="btn btn-ghost" data-action="use-jail-card"' + (p.jailCards > 0 ? '' : ' disabled') + '>' + esc(T('Use card')) + (p.jailCards > 0 ? ' (' + p.jailCards + ')' : '') + '</button>' +
           '</div>';
       } else {
         const again = !!state.turn.doubles;
         prompt = again
-          ? '<strong>Doubles!</strong> Roll again — just don’t make it three in a row.'
-          : (state.lastRollTotal ? 'Roll again to keep moving.' : '<strong>' + esc(p.name) + '</strong>, roll the dice to move around the board.');
+          ? T('<strong>Doubles!</strong> Roll again — just don’t make it three in a row.')
+          : (state.lastRollTotal ? T('Roll again to keep moving.') : T('{0}, roll the dice to move around the board.', '<strong>' + esc(p.name) + '</strong>'));
         body = '<button type="button" class="btn btn-primary turn-primary" data-action="roll-dice" data-autofocus>' +
-          (again || state.lastRollTotal ? 'Roll again' : 'Roll dice') + ' <span aria-hidden="true">🎲</span></button>';
+          esc(again || state.lastRollTotal ? T('Roll again') : T('Roll dice')) + ' <span aria-hidden="true">🎲</span></button>';
       }
     } else {
       // action phase
       if (p.inJail && state.lastRollTotal === 0) {
-        prompt = 'Sent straight to <span class="prompt-gold">Jail</span>. Your turn is over.';
+        prompt = T('Sent straight to {0}. Your turn is over.', '<span class="prompt-gold">' + T('Jail') + '</span>');
       } else if (p.inJail) {
-        prompt = 'No doubles — <strong>' + esc(p.name) + '</strong> stays in Jail this turn.';
+        prompt = T('No doubles — {0} stays in Jail this turn.', '<strong>' + esc(p.name) + '</strong>');
       } else {
         prompt = space && space.type === 'go'
-          ? 'Resting at <strong>GO</strong>. Manage assets, trade, or end your turn.'
-          : 'Build houses, propose a trade — or end your turn when ready.';
+          ? T('Resting at {0}. Manage assets, trade, or end your turn.', '<strong>GO</strong>')
+          : T('Build houses, propose a trade — or end your turn when ready.');
       }
-      body = '<button type="button" class="btn btn-primary turn-primary" data-action="end-turn" data-autofocus>End turn <span aria-hidden="true">→</span></button>';
+      body = '<button type="button" class="btn btn-primary turn-primary" data-action="end-turn" data-autofocus>' + esc(T('End turn')) + ' <span aria-hidden="true">→</span></button>';
     }
 
     const tools = '<div class="turn-tools">' +
-      '<button type="button" class="tool-btn" data-action="open-manage"' + (canManage ? '' : ' disabled') + '>🏠 Manage assets</button>' +
-      '<button type="button" class="tool-btn" data-action="open-trade"' + (canTrade ? '' : ' disabled') + '>🤝 Propose trade</button>' +
+      '<button type="button" class="tool-btn" data-action="open-manage"' + (canManage ? '' : ' disabled') + '>' + esc(T('🏠 Manage assets')) + '</button>' +
+      '<button type="button" class="tool-btn" data-action="open-trade"' + (canTrade ? '' : ' disabled') + '>' + esc(T('🤝 Propose trade')) + '</button>' +
       '</div>';
 
     el.innerHTML =
       '<div class="turn-head" style="--pcolor:' + p.color + '">' +
         '<div class="turn-avatar" aria-hidden="true">' + p.token + '</div>' +
         '<div class="turn-who"><span class="turn-kicker">' + esc(kicker) + '</span><div class="turn-name">' + esc(p.name) + '</div></div>' +
-        '<div class="turn-cash"><span>CASH</span><strong>' + money(p.cash) + '</strong></div>' +
+        '<div class="turn-cash"><span>' + esc(T('CASH')) + '</span><strong>' + money(p.cash) + '</strong></div>' +
       '</div>' +
       '<div class="prompt">' + prompt + '</div>' +
       '<div class="dice-row">' +
@@ -792,7 +806,7 @@
     const mode = D.modeById(state.settings.modeId);
     const max = state.settings.modeType === 'rounds' ? state.settings.maxRounds : null;
     const rl = $('#round-label');
-    if (rl) rl.textContent = 'ROUND ' + state.round + (max ? ' / ' + max : '');
+    if (rl) rl.textContent = max ? T('ROUND {0} / {1}', state.round, max) : T('ROUND {0}', state.round);
     const rm = $('#round-mode');
     if (rm) rm.textContent = mode.name;
     const rp = $('#round-progress');
@@ -810,7 +824,7 @@
     if (logSec) logSec.classList.toggle('collapsed', ui.logCollapsed);
     const logBtn = $('#btn-log-toggle');
     if (logBtn) {
-      logBtn.textContent = ui.logCollapsed ? 'Show' : 'Hide';
+      logBtn.textContent = ui.logCollapsed ? T('Show') : T('Hide');
       logBtn.setAttribute('aria-expanded', ui.logCollapsed ? 'false' : 'true');
     }
     updateSoundUI();
@@ -890,7 +904,7 @@
     const cls = ['modal'];
     if (opts.cls) cls.push(opts.cls);
     return '<div class="modal-backdrop" data-backdrop="' + (opts.dismissible === false ? '0' : '1') + '">' +
-      '<div class="' + cls.join(' ') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || 'Dialog') + '" tabindex="-1"' + (opts.attrs || '') + '>' +
+      '<div class="' + cls.join(' ') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || T('Dialog')) + '" tabindex="-1"' + (opts.attrs || '') + '>' +
       inner + '</div></div>';
   }
 
@@ -961,15 +975,15 @@
     if (!card) return '';
     const back = D.CARD_BACKS[pending.deck] || D.CARD_BACKS.chance;
     return modalShell(
-      '<div class="card-top"><span class="card-brand">MONOPOLY</span><span class="card-kind">' + esc(back.name) + ' card</span></div>' +
+      '<div class="card-top"><span class="card-brand">MONOPOLY</span><span class="card-kind">' + esc(T('{0} card', back.name)) + '</span></div>' +
       '<div class="card-body">' +
         '<div class="card-sigil" aria-hidden="true">' + card.icon + '</div>' +
         '<div class="card-flavor">' + esc(back.kicker) + '</div>' +
         '<h2>' + esc(card.title) + '</h2>' +
         '<p class="card-text">' + esc(card.text) + '</p>' +
-        '<button type="button" class="btn btn-primary card-cta" data-action="card-continue" data-autofocus>Continue</button>' +
+        '<button type="button" class="btn btn-primary card-cta" data-action="card-continue" data-autofocus>' + esc(T('Continue')) + '</button>' +
       '</div>',
-      { cls: 'modal-card', dismissible: false, label: back.name + ' card', attrs: ' data-deck="' + esc(pending.deck) + '"' }
+      { cls: 'modal-card', dismissible: false, label: T('{0} card', back.name), attrs: ' data-deck="' + esc(pending.deck) + '"' }
     );
   }
 
@@ -983,22 +997,22 @@
     return modalShell(
       '<div class="debt-top">' +
         '<div class="debt-emoji" aria-hidden="true">⚠️</div>' +
-        '<div><span class="kicker kicker-danger">Debt due</span>' +
-        '<h2>' + esc(p.name) + ' owes ' + money(debt.amount) + '</h2>' +
-        '<p>' + esc(debt.reason) + ' — payable ' + (creditor ? 'to ' + esc(creditor.name) : 'to the Bank') + '.</p></div>' +
+        '<div><span class="kicker kicker-danger">' + esc(T('Debt due')) + '</span>' +
+        '<h2>' + esc(T('{0} owes {1}', p.name, money(debt.amount))) + '</h2>' +
+        '<p>' + T('{0} — payable {1}.', esc(debt.reason), creditor ? esc(T('to {0}', creditor.name)) : esc(T('to the Bank'))) + '</p></div>' +
       '</div>' +
       '<div class="debt-box' + (covered ? ' covered' : '') + '">' +
-        '<div class="debt-stat"><small>Cash</small><strong>' + money(p.cash) + '</strong></div>' +
-        '<div class="debt-stat owe"><small>You owe</small><strong>' + money(debt.amount) + '</strong></div>' +
-        '<div class="debt-stat gap"><small>' + (covered ? 'Covered!' : 'Still needed') + '</small><strong>' + money(gap) + '</strong></div>' +
+        '<div class="debt-stat"><small>' + esc(T('Cash')) + '</small><strong>' + money(p.cash) + '</strong></div>' +
+        '<div class="debt-stat owe"><small>' + esc(T('You owe')) + '</small><strong>' + money(debt.amount) + '</strong></div>' +
+        '<div class="debt-stat gap"><small>' + esc(covered ? T('Covered!') : T('Still needed')) + '</small><strong>' + money(gap) + '</strong></div>' +
       '</div>' +
-      '<p class="hint">Raise cash by selling houses and hotels (half price) or mortgaging properties. Mortgaged properties pay no rent until unmortgaged. If you cannot pay, you may declare bankruptcy.</p>' +
+      '<p class="hint">' + esc(T('Raise cash by selling houses and hotels (half price) or mortgaging properties. Mortgaged properties pay no rent until unmortgaged. If you cannot pay, you may declare bankruptcy.')) + '</p>' +
       '<div class="modal-actions">' +
-        '<button type="button" class="btn btn-primary" data-action="debt-pay"' + (covered ? ' data-autofocus' : ' disabled') + '>' + (covered ? 'Pay ' + money(debt.amount) : 'Need ' + money(gap) + ' more') + '</button>' +
-        '<button type="button" class="btn btn-secondary" data-action="debt-manage"' + (covered ? '' : ' data-autofocus') + '>Manage assets</button>' +
+        '<button type="button" class="btn btn-primary" data-action="debt-pay"' + (covered ? ' data-autofocus' : ' disabled') + '>' + esc(covered ? T('Pay {0}', money(debt.amount)) : T('Need {0} more', money(gap))) + '</button>' +
+        '<button type="button" class="btn btn-secondary" data-action="debt-manage"' + (covered ? '' : ' data-autofocus') + '>' + esc(T('Manage assets')) + '</button>' +
       '</div>' +
-      '<button type="button" class="btn btn-danger-ghost btn-block bankrupt-btn" data-action="debt-bankrupt">Declare bankruptcy</button>',
-      { cls: 'modal-debt', dismissible: false, label: 'Debt due' }
+      '<button type="button" class="btn btn-danger-ghost btn-block bankrupt-btn" data-action="debt-bankrupt">' + esc(T('Declare bankruptcy')) + '</button>',
+      { cls: 'modal-debt', dismissible: false, label: T('Debt due') }
     );
   }
 
@@ -1010,8 +1024,8 @@
       out += '<span class="offer-chip"><i style="--gcolor:' + groupColor(s.group) + '"></i>' + esc(s.name) + '</span>';
     });
     if (cash > 0) out += '<span class="offer-chip cash">' + money(cash) + '</span>';
-    if (jail > 0) out += '<span class="offer-chip pass">🎟️ ' + (jail > 1 ? jail + ' Get Out of Jail Free cards' : 'Get Out of Jail Free card') + '</span>';
-    return out || '<span class="offer-none">Nothing</span>';
+    if (jail > 0) out += '<span class="offer-chip pass">🎟️ ' + esc(jail > 1 ? T('{0} Get Out of Jail Free cards', jail) : T('Get Out of Jail Free card')) + '</span>';
+    return out || '<span class="offer-none">' + esc(T('Nothing')) + '</span>';
   }
 
   function offerHtml() {
@@ -1021,21 +1035,21 @@
     const to = playerOf(trade.toId);
     if (!from || !to) return '';
     return modalShell(
-      '<div class="modal-head"><div><span class="kicker kicker-mint">Trade offer</span>' +
-      '<h2>' + esc(from.name) + ' wants to make a deal</h2></div></div>' +
-      '<p><strong>' + esc(from.name) + '</strong> sent this offer to <strong>' + esc(to.name) + '</strong>. Hand the device over if needed — only ' + esc(to.name) + ' should accept or decline.</p>' +
+      '<div class="modal-head"><div><span class="kicker kicker-mint">' + esc(T('Trade offer')) + '</span>' +
+      '<h2>' + esc(T('{0} wants to make a deal', from.name)) + '</h2></div></div>' +
+      '<p>' + T('{0} sent this offer to {1}. Hand the device over if needed — only {2} should accept or decline.', '<strong>' + esc(from.name) + '</strong>', '<strong>' + esc(to.name) + '</strong>', esc(to.name)) + '</p>' +
       '<div class="offer-grid">' +
-        '<div class="offer-side"><h4><b>' + esc(from.name) + '</b> gives to ' + esc(to.name) + '</h4>' +
+        '<div class="offer-side"><h4>' + T('{0} gives to {1}', '<b>' + esc(from.name) + '</b>', esc(to.name)) + '</h4>' +
           '<div class="offer-items">' + offerChipsHtml(trade.offerProps, trade.offerCash, trade.offerJail) + '</div></div>' +
-        '<div class="offer-side"><h4><b>' + esc(to.name) + '</b> gives to ' + esc(from.name) + '</h4>' +
+        '<div class="offer-side"><h4>' + T('{0} gives to {1}', '<b>' + esc(to.name) + '</b>', esc(from.name)) + '</h4>' +
           '<div class="offer-items">' + offerChipsHtml(trade.requestProps, trade.requestCash, trade.requestJail) + '</div></div>' +
       '</div>' +
-      '<div class="offer-handoff">Declining sends the game straight back to <strong>' + esc(from.name) + '</strong>’s turn.</div>' +
+      '<div class="offer-handoff">' + T('Declining sends the game straight back to {0}’s turn.', '<strong>' + esc(from.name) + '</strong>') + '</div>' +
       '<div class="modal-actions">' +
-        '<button type="button" class="btn btn-mint" data-action="offer-accept" data-autofocus>Accept trade</button>' +
-        '<button type="button" class="btn btn-danger-ghost" data-action="offer-decline">Decline</button>' +
+        '<button type="button" class="btn btn-mint" data-action="offer-accept" data-autofocus>' + esc(T('Accept trade')) + '</button>' +
+        '<button type="button" class="btn btn-danger-ghost" data-action="offer-decline">' + esc(T('Decline')) + '</button>' +
       '</div>',
-      { cls: 'modal-offer', dismissible: false, label: 'Trade offer' }
+      { cls: 'modal-offer', dismissible: false, label: T('Trade offer') }
     );
   }
 
@@ -1046,8 +1060,8 @@
     const mode = D.modeById(state.settings.modeId);
     const isTie = winners.length > 1;
     const reasonText = r.reason === 'rounds'
-      ? 'After ' + r.round + ' rounds of ' + mode.name + ', the richest tycoon takes the crown.'
-      : 'Last tycoon standing — every rival ran out of cash.';
+      ? T('After {0} of {1}, the richest tycoon takes the crown.', T(r.round === 1 ? '{0} round' : '{0} rounds', r.round), mode.name)
+      : T('Last tycoon standing — every rival ran out of cash.');
     const colors = ['#c8102e', '#f2cf2e', '#2f9e57', '#1f5fb4', '#f08a24', '#d63a8e', '#95583f'];
     let confetti = '';
     for (let i = 0; i < 28; i++) {
@@ -1062,35 +1076,35 @@
       const p = playerOf(row.playerId) || { name: row.name, token: '👤', color: '#93a4c7' };
       const isWinner = r.winnerIds.indexOf(row.playerId) >= 0;
       const detail = row.bankrupt
-        ? 'Bankrupt'
-        : money(row.cash) + ' cash · ' + row.properties + ' propert' + (row.properties === 1 ? 'y' : 'ies');
+        ? T('Bankrupt')
+        : T('{0} cash · {1}', money(row.cash), T(row.properties === 1 ? '{0} property' : '{0} properties', row.properties));
       return '<div class="result-row' + (isWinner ? ' winner' : '') + '" style="--pcolor:' + p.color + '">' +
         '<span class="result-rank">' + (isWinner ? '👑' : (idx + 1)) + '</span>' +
         '<span class="crew-token" aria-hidden="true">' + p.token + '</span>' +
         '<span class="result-name">' + esc(p.name) + '<small>' + detail + '</small></span>' +
-        '<span class="result-worth">' + money(row.netWorth) + '<small>net worth</small></span>' +
+        '<span class="result-worth">' + money(row.netWorth) + '<small>' + esc(T('net worth')) + '</small></span>' +
       '</div>';
     }).join('');
     return modalShell(
       '<div class="results-confetti" aria-hidden="true">' + confetti + '</div>' +
-      '<button type="button" class="modal-close" data-action="results-close" aria-label="Close results" style="position:absolute;top:14px;right:14px;z-index:3">✕</button>' +
+      '<button type="button" class="modal-close" data-action="results-close" aria-label="' + esc(T('Close results')) + '" style="position:absolute;top:14px;right:14px;z-index:3">✕</button>' +
       '<div class="results-inner">' +
         '<div class="results-trophy" aria-hidden="true">🏆</div>' +
-        '<span class="kicker">' + esc(mode.name) + ' · ' + (r.round || state.round) + ' round' + ((r.round || state.round) === 1 ? '' : 's') + '</span>' +
-        '<h2>' + (isTie ? 'Shared victory!' : esc(winners.length ? winners[0].name : 'Game over') + ' wins!') + '</h2>' +
-        '<p class="results-sub">' + esc(reasonText) + ' Winning net worth: <strong>' + money(r.winningWorth || 0) + '</strong>.</p>' +
+        '<span class="kicker">' + esc(mode.name) + ' · ' + esc(T((r.round || state.round) === 1 ? '{0} round' : '{0} rounds', r.round || state.round)) + '</span>' +
+        '<h2>' + (isTie ? esc(T('Shared victory!')) : esc(T('{0} wins!', winners.length ? winners[0].name : T('Game over')))) + '</h2>' +
+        '<p class="results-sub">' + esc(reasonText) + ' ' + T('Winning net worth: {0}.', '<strong>' + money(r.winningWorth || 0) + '</strong>') + '</p>' +
         '<div class="results-winners">' + winners.map(function (w) {
           return '<span class="winner-pill" style="--pcolor:' + w.color + '"><span class="crew-token" aria-hidden="true">' + w.token + '</span>' + esc(w.name) + '</span>';
         }).join('') + '</div>' +
         '<div class="results-list">' + rows + '</div>' +
         '<div class="modal-actions">' +
-          '<button type="button" class="btn btn-primary" data-action="results-rematch" data-autofocus>Rematch same players</button>' +
-          '<button type="button" class="btn btn-secondary" data-action="results-new">New players</button>' +
-          '<button type="button" class="btn btn-ghost" data-action="results-menu">Main menu</button>' +
+          '<button type="button" class="btn btn-primary" data-action="results-rematch" data-autofocus>' + esc(T('Rematch same players')) + '</button>' +
+          '<button type="button" class="btn btn-secondary" data-action="results-new">' + esc(T('New players')) + '</button>' +
+          '<button type="button" class="btn btn-ghost" data-action="results-menu">' + esc(T('Main menu')) + '</button>' +
         '</div>' +
-        '<div class="results-footnote">Net worth = cash + property value + house and hotel build cost. Tied scores share the win.</div>' +
+        '<div class="results-footnote">' + esc(T('Net worth = cash + property value + house and hotel build cost. Tied scores share the win.')) + '</div>' +
       '</div>',
-      { cls: 'modal-results', dismissible: true, label: 'Final results' }
+      { cls: 'modal-results', dismissible: true, label: T('Final results') }
     );
   }
 
@@ -1101,14 +1115,14 @@
   function confirmHtml(m) {
     return modalShell(
       '<div class="confirm-icon" aria-hidden="true">' + esc(m.icon || (m.tone === 'danger' ? '⚠️' : '❓')) + '</div>' +
-      '<span class="kicker' + (m.tone === 'danger' ? ' kicker-danger' : '') + '">' + esc(m.kicker || 'Please confirm') + '</span>' +
-      '<h2>' + esc(m.title || 'Are you sure?') + '</h2>' +
+      '<span class="kicker' + (m.tone === 'danger' ? ' kicker-danger' : '') + '">' + esc(m.kicker || T('Please confirm')) + '</span>' +
+      '<h2>' + esc(m.title || T('Are you sure?')) + '</h2>' +
       '<p>' + esc(m.message || '') + '</p>' +
       '<div class="modal-actions">' +
-        '<button type="button" class="btn ' + (m.tone === 'danger' ? 'btn-danger' : 'btn-primary') + '" data-action="confirm-yes">' + esc(m.confirmLabel || 'Confirm') + '</button>' +
-        '<button type="button" class="btn btn-ghost" data-action="confirm-no" data-autofocus>' + esc(m.cancelLabel || 'Cancel') + '</button>' +
+        '<button type="button" class="btn ' + (m.tone === 'danger' ? 'btn-danger' : 'btn-primary') + '" data-action="confirm-yes">' + esc(m.confirmLabel || T('Confirm')) + '</button>' +
+        '<button type="button" class="btn btn-ghost" data-action="confirm-no" data-autofocus>' + esc(m.cancelLabel || T('Cancel')) + '</button>' +
       '</div>',
-      { cls: 'modal-confirm' + (m.tone === 'danger' ? ' danger' : ''), dismissible: true, label: m.title || 'Confirm' }
+      { cls: 'modal-confirm' + (m.tone === 'danger' ? ' danger' : ''), dismissible: true, label: m.title || T('Confirm') }
     );
   }
 
@@ -1117,61 +1131,63 @@
       return '<div class="rule-card"><h4><span aria-hidden="true">' + icon + '</span>' + title + '</h4>' + body + '</div>';
     };
     return modalShell(
-      '<div class="modal-head"><div><span class="kicker">How to play</span><h2>The Monopoly briefing</h2></div>' +
-      '<button type="button" class="modal-close" data-action="rules-close" aria-label="Close rules">✕</button></div>' +
-      '<p>Everything you need to run a game night — no rulebook PDF required.</p>' +
+      '<div class="modal-head"><div><span class="kicker">' + esc(T('How to play')) + '</span><h2>' + esc(T('The Monopoly briefing')) + '</h2></div>' +
+      '<button type="button" class="modal-close" data-action="rules-close" aria-label="' + esc(T('Close rules')) + '">✕</button></div>' +
+      '<p>' + esc(T('Everything you need to run a game night — no rulebook PDF required.')) + '</p>' +
       '<div class="rules-grid">' +
-        card('🏆', 'Goal of the game',
-          '<p><b>Quick modes</b> (Quick Deal 10 rounds, Standard 20, Marathon 40) crown the highest net worth when the final round ends. <b>Classic</b> runs until one solvent tycoon remains. Ties share the win.</p>') +
-        card('🎲', 'Rolling &amp; doubles',
-          '<ul><li>Roll two dice and move clockwise.</li><li>Doubles let you roll again — but three doubles in a row send you to Jail.</li><li>Pass or land on <b>GO</b> to collect <b>$200</b>.</li></ul>') +
-        card('🏷️', 'Buying &amp; rent',
-          '<p>Land on an unowned property to buy it or pass. Landing on a rival’s property pays rent. A mortgaged property collects no rent. Owning a full color group doubles the base rent of its undeveloped properties.</p>') +
-        card('🏠', 'Houses &amp; hotels',
-          '<p>Own every property in a color group to build houses evenly (up to 4), then upgrade to a <b>Hotel</b>. Houses and hotels raise rent sharply and sell back for half price. Sell evenly across a group before mortgaging its properties.</p>') +
-        card('🚔', 'Jail',
-          '<p>On arrival, end your turn. On later turns roll doubles to escape, pay the <b>$50</b> fine, or use a Get Out of Jail Free card. After three failed rolls you pay $50 and move automatically.</p>') +
-        card('🃏', 'Cards &amp; fees',
-          '<p><b>Chance</b> and <b>Community Chest</b> cards resolve immediately. Fees and repairs can push you into debt — raise cash or go bankrupt. Decks reshuffle forever, so the game never runs out of cards.</p>') +
-        card('💸', 'Mortgages, debt &amp; bankruptcy',
-          '<p>Raise cash by selling houses and hotels or mortgaging properties (half their price). Unmortgage later for the mortgage value <b>+10%</b>. Can’t cover a debt? Declare bankruptcy: assets go to the creditor (or back to the bank).</p>') +
-        card('🤝', 'Trading',
-          '<p>On your turn, offer properties, cash and Get Out of Jail Free cards to one rival. Properties with houses or hotels cannot be traded until they are sold. The partner accepts or declines before anything changes.</p>') +
-        card('📊', 'Net worth',
-          '<p>Net worth = cash on hand + full property value (half if mortgaged) + what you paid for houses and hotels. Use the players panel and Manage assets to track it. Your game autosaves on this device after every move.</p>') +
+        card('🏆', esc(T('Goal of the game')),
+          '<p>' + T('<b>Quick modes</b> (Quick Deal 10 rounds, Standard 20, Marathon 40) crown the highest net worth when the final round ends. <b>Classic</b> runs until one solvent tycoon remains. Ties share the win.') + '</p>') +
+        card('🎲', esc(T('Rolling & doubles')),
+          '<ul><li>' + esc(T('Roll two dice and move clockwise.')) + '</li><li>' + esc(T('Doubles let you roll again — but three doubles in a row send you to Jail.')) + '</li><li>' + T('Pass or land on {0} to collect {1}.', '<b>GO</b>', '<b>$200</b>') + '</li></ul>') +
+        card('🏷️', esc(T('Buying & rent')),
+          '<p>' + esc(T('Land on an unowned property to buy it or pass. Landing on a rival’s property pays rent. A mortgaged property collects no rent. Owning a full color group doubles the base rent of its undeveloped properties.')) + '</p>') +
+        card('🏠', esc(T('Houses & hotels')),
+          '<p>' + T('Own every property in a color group to build houses evenly (up to 4), then upgrade to a {0}. Houses and hotels raise rent sharply and sell back for half price. Sell evenly across a group before mortgaging its properties.', '<b>' + esc(T('Hotel')) + '</b>') + '</p>') +
+        card('🚔', esc(T('Jail')),
+          '<p>' + T('On arrival, end your turn. On later turns roll doubles to escape, pay the {0} fine, or use a Get Out of Jail Free card. After three failed rolls you pay the fine and move automatically.', '<b>$50</b>') + '</p>') +
+        card('🃏', esc(T('Cards & fees')),
+          '<p>' + T('{0} and {1} cards resolve immediately. Fees and repairs can push you into debt — raise cash or go bankrupt. Decks reshuffle forever, so the game never runs out of cards.', '<b>' + esc(T('Chance')) + '</b>', '<b>' + esc(T('Community Chest')) + '</b>') + '</p>') +
+        card('💸', esc(T('Mortgages, debt & bankruptcy')),
+          '<p>' + T('Raise cash by selling houses and hotels or mortgaging properties (half their price). Unmortgage later for the mortgage value {0}. Can’t cover a debt? Declare bankruptcy: assets go to the creditor (or back to the bank).', '<b>+10%</b>') + '</p>') +
+        card('🤝', esc(T('Trading')),
+          '<p>' + esc(T('On your turn, offer properties, cash and Get Out of Jail Free cards to one rival. Properties with houses or hotels cannot be traded until they are sold. The partner accepts or declines before anything changes.')) + '</p>') +
+        card('📊', esc(T('Net worth')),
+          '<p>' + esc(T('Net worth = cash on hand + full property value (half if mortgaged) + what you paid for houses and hotels. Use the players panel and Manage assets to track it. Your game autosaves on this device after every move.')) + '</p>') +
       '</div>' +
-      '<div class="rules-note"><b>Pass &amp; play:</b> everyone shares this device. Keep your trades public and your table rules friendly. <b>Tip:</b> tap any board tile to inspect its rent table and owner.</div>' +
-      '<div class="modal-actions"><button type="button" class="btn btn-primary" data-action="rules-close" data-autofocus>Got it</button></div>',
-      { cls: 'modal-rules', dismissible: true, label: 'How to play' }
+      '<div class="rules-note">' + T('<b>Pass &amp; play:</b> everyone shares this device. Keep your trades public and your table rules friendly. <b>Tip:</b> tap any board tile to inspect its rent table and owner.') + '</div>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-primary" data-action="rules-close" data-autofocus>' + esc(T('Got it')) + '</button></div>',
+      { cls: 'modal-rules', dismissible: true, label: T('How to play') }
     );
   }
 
   function menuHtml() {
     if (!state) return '';
     const mode = D.modeById(state.settings.modeId);
-    const max = state.settings.modeType === 'rounds' ? state.settings.maxRounds : null;
+    const alive = E.alivePlayers(state).length;
     let savedAt = '';
-    try { savedAt = state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''; } catch (e) { savedAt = ''; }
+    try { savedAt = state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString(I18n.getLang(), { hour: '2-digit', minute: '2-digit' }) : ''; } catch (e) { savedAt = ''; }
+    const langs = ['en', 'fr', 'ar'].map(function (code) {
+      const on = I18n.getLang() === code;
+      const label = code === 'en' ? 'English' : I18n.info(code).label;
+      return '<button type="button" class="lang-btn' + (on ? ' active' : '') + '" data-action="lang-set" data-lang="' + code + '" lang="' + code + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(label) + '</button>';
+    }).join('');
     return modalShell(
-      '<div class="modal-head"><div><span class="kicker">Game paused</span><h2>Monopoly menu</h2></div>' +
-      '<button type="button" class="modal-close" data-action="modal-close" aria-label="Close menu">✕</button></div>' +
-      '<p>' + esc(mode.name) + ' · Round ' + state.round + (max ? ' of ' + max : '') + ' · ' + E.alivePlayers(state).length + ' player' + (E.alivePlayers(state).length === 1 ? '' : 's') + ' in play.</p>' +
+      '<div class="modal-head"><div><span class="kicker">' + esc(T('Game paused')) + '</span><h2>' + esc(T('Monopoly menu')) + '</h2></div>' +
+      '<button type="button" class="modal-close" data-action="modal-close" aria-label="' + esc(T('Close menu')) + '">✕</button></div>' +
+      '<p>' + esc(T('{0} · {1} · {2} in play', mode.name, roundText(), T(alive === 1 ? '{0} player' : '{0} players', alive))) + '</p>' +
       '<div class="menu-list">' +
-        '<button type="button" class="menu-item-btn primary" data-action="menu-resume" data-autofocus><span class="menu-item-icon" aria-hidden="true">▶</span><span><strong>Resume game</strong><small>Back to the board</small></span></button>' +
-        '<button type="button" class="menu-item-btn" data-action="menu-rules"><span class="menu-item-icon" aria-hidden="true">📖</span><span><strong>How to play</strong><small>Quick refresher on rules and controls</small></span></button>' +
-        '<button type="button" class="menu-item-btn" data-action="toggle-sound"><span class="menu-item-icon" aria-hidden="true">' + (soundOn ? '🔊' : '🔇') + '</span><span><strong>Sound effects</strong><small>' + (soundOn ? 'Currently on — tap to mute' : 'Currently off — tap to unmute') + '</small></span></button>' +
-        '<button type="button" class="menu-item-btn" data-action="menu-save-exit"><span class="menu-item-icon" aria-hidden="true">💾</span><span><strong>Save &amp; exit to menu</strong><small>Your progress stays saved on this device</small></span></button>' +
-        '<button type="button" class="menu-item-btn" data-action="menu-new"><span class="menu-item-icon" aria-hidden="true">🎲</span><span><strong>Start a new game</strong><small>Set up new players and choose a format</small></span></button>' +
-        '<button type="button" class="menu-item-btn danger" data-action="menu-abandon"><span class="menu-item-icon" aria-hidden="true">🗑️</span><span><strong>Abandon this game</strong><small>Delete the save and return to the menu</small></span></button>' +
+        '<button type="button" class="menu-item-btn primary" data-action="menu-resume" data-autofocus><span class="menu-item-icon" aria-hidden="true">▶</span><span><strong>' + esc(T('Resume game')) + '</strong><small>' + esc(T('Back to the board')) + '</small></span></button>' +
+        '<button type="button" class="menu-item-btn" data-action="menu-rules"><span class="menu-item-icon" aria-hidden="true">📖</span><span><strong>' + esc(T('How to play')) + '</strong><small>' + esc(T('Quick refresher on rules and controls')) + '</small></span></button>' +
+        '<button type="button" class="menu-item-btn" data-action="toggle-sound"><span class="menu-item-icon" aria-hidden="true">' + (soundOn ? '🔊' : '🔇') + '</span><span><strong>' + esc(T('Sound effects')) + '</strong><small>' + esc(soundOn ? T('Currently on — tap to mute') : T('Currently off — tap to unmute')) + '</small></span></button>' +
+        '<button type="button" class="menu-item-btn" data-action="menu-save-exit"><span class="menu-item-icon" aria-hidden="true">💾</span><span><strong>' + esc(T('Save & exit to menu')) + '</strong><small>' + esc(T('Your progress stays saved on this device')) + '</small></span></button>' +
+        '<button type="button" class="menu-item-btn" data-action="menu-new"><span class="menu-item-icon" aria-hidden="true">🎲</span><span><strong>' + esc(T('Start a new game')) + '</strong><small>' + esc(T('Set up new players and choose a format')) + '</small></span></button>' +
+        '<button type="button" class="menu-item-btn danger" data-action="menu-abandon"><span class="menu-item-icon" aria-hidden="true">🗑️</span><span><strong>' + esc(T('Abandon this game')) + '</strong><small>' + esc(T('Delete the save and return to the menu')) + '</small></span></button>' +
       '</div>' +
-      '<div class="pause-meta">Autosaves after every move' + (savedAt ? ' · last saved ' + esc(savedAt) : '') + '.</div>',
-      { cls: 'modal-menu', dismissible: true, label: 'Game menu' }
+      '<div class="menu-lang"><span class="menu-lang-label"><span aria-hidden="true">🌐</span> ' + esc(T('Language')) + '</span><div class="lang-switch" role="group" aria-label="' + esc(T('Language')) + '">' + langs + '</div></div>' +
+      '<div class="pause-meta">' + esc(savedAt ? T('Autosaves after every move · last saved {0}.', savedAt) : T('Autosaves after every move.')) + '</div>',
+      { cls: 'modal-menu', dismissible: true, label: T('Game menu') }
     );
   }
-
-  /* ------------------------------------------------------------------ */
-  /* Manage assets modal                                                 */
-  /* ------------------------------------------------------------------ */
 
   function assetButton(op, spaceId, label, enabled, title, cls) {
     return '<button type="button" class="asset-btn' + (cls ? ' ' + cls : '') + '" data-action="asset-action" data-op="' + op + '" data-space="' + spaceId + '"' +
@@ -1185,29 +1201,29 @@
     const gcolor = groupColor(s.group);
     let tags = '';
     if (s.type === 'property') {
-      if (own.houses === 5) tags += '<span class="tag houses">★ Hotel</span>';
-      else if (own.houses > 0) tags += '<span class="tag houses">🏠 ' + own.houses + ' house' + (own.houses > 1 ? 's' : '') + '</span>';
-      if (E.ownsGroup(state, p.id, s.group)) tags += '<span class="tag owned-group">Full group</span>';
+      if (own.houses === 5) tags += '<span class="tag houses">' + esc(T('★ Hotel')) + '</span>';
+      else if (own.houses > 0) tags += '<span class="tag houses">🏠 ' + esc(T(own.houses > 1 ? '{0} houses' : '{0} house', own.houses)) + '</span>';
+      if (E.ownsGroup(state, p.id, s.group)) tags += '<span class="tag owned-group">' + esc(T('Full group')) + '</span>';
     }
-    if (own.mortgaged) tags += '<span class="tag mortgaged">Mortgaged</span>';
+    if (own.mortgaged) tags += '<span class="tag mortgaged">' + esc(T('Mortgaged')) + '</span>';
     if (!tags) tags = '<span class="tag">' + esc(D.getSpaceTypeLabel(s)) + '</span>';
 
     let rentText;
-    if (own.mortgaged) rentText = 'No rent while mortgaged';
-    else if (s.type === 'utility') rentText = 'Rent <b>4× or 10× dice</b>';
-    else rentText = 'Rent now <b>' + money(E.getRent(state, spaceId, 7)) + '</b>';
+    if (own.mortgaged) rentText = esc(T('No rent while mortgaged'));
+    else if (s.type === 'utility') rentText = T('Rent <b>4× or 10× dice</b>');
+    else rentText = T('Rent now <b>{0}</b>', money(E.getRent(state, spaceId, 7)));
 
     let btns = '';
     if (s.type === 'property') {
       const canBuildNow = bs.canBuild && p.cash >= bs.buildCost && canBuildPhase;
-      const buildTitle = !bs.canBuild ? bs.buildReason : (!canBuildPhase ? 'You cannot build during this prompt.' : (p.cash < bs.buildCost ? 'Not enough cash.' : ''));
-      btns += assetButton('build', spaceId, 'Build +' + money(bs.buildCost), canBuildNow, buildTitle, 'good');
-      btns += assetButton('sell', spaceId, 'Sell +' + money(bs.sellValue), bs.canSell, bs.canSell ? '' : bs.sellReason, 'warn');
+      const buildTitle = !bs.canBuild ? bs.buildReason : (!canBuildPhase ? T('You cannot build during this prompt.') : (p.cash < bs.buildCost ? T('Not enough cash.') : ''));
+      btns += assetButton('build', spaceId, esc(T('Build +{0}', money(bs.buildCost))), canBuildNow, buildTitle, 'good');
+      btns += assetButton('sell', spaceId, esc(T('Sell +{0}', money(bs.sellValue))), bs.canSell, bs.canSell ? '' : bs.sellReason, 'warn');
     }
     if (own.mortgaged) {
-      btns += assetButton('unmortgage', spaceId, 'Unmortgage −' + money(bs.unmortgageCost), bs.canUnmortgage, bs.canUnmortgage ? '' : bs.unmortgageReason, 'good');
+      btns += assetButton('unmortgage', spaceId, esc(T('Unmortgage −{0}', money(bs.unmortgageCost))), bs.canUnmortgage, bs.canUnmortgage ? '' : bs.unmortgageReason, 'good');
     } else {
-      btns += assetButton('mortgage', spaceId, 'Mortgage +' + money(bs.mortgageValue), bs.canMortgage, bs.canMortgage ? '' : bs.mortgageReason, '');
+      btns += assetButton('mortgage', spaceId, esc(T('Mortgage +{0}', money(bs.mortgageValue))), bs.canMortgage, bs.canMortgage ? '' : bs.mortgageReason, '');
     }
 
     return '<div class="asset-row' + (own.mortgaged ? ' mortgaged' : '') + '" style="--gcolor:' + gcolor + '">' +
@@ -1231,34 +1247,34 @@
     let callout = '';
     if (debt) {
       const gap = Math.max(0, debt.amount - p.cash);
-      callout = '<div class="debt-callout' + (gap <= 0 ? ' covered' : '') + '"><strong>Debt: ' + money(debt.amount) + '</strong> — ' +
-        (gap <= 0 ? 'you have enough cash. Pay it to continue.' : 'raise <strong>' + money(gap) + '</strong> more by selling houses and hotels or mortgaging properties.') + '</div>';
+      callout = '<div class="debt-callout' + (gap <= 0 ? ' covered' : '') + '"><strong>' + esc(T('Debt: {0}', money(debt.amount))) + '</strong> — ' +
+        (gap <= 0 ? esc(T('you have enough cash. Pay it to continue.')) : T('raise {0} more by selling houses and hotels or mortgaging properties.', '<strong>' + money(gap) + '</strong>')) + '</div>';
     }
 
     const rows = props.length
       ? props.map(function (id) { return assetRowHtml(id, p, canBuildPhase); }).join('')
-      : '<div class="manage-empty"><span aria-hidden="true">🏠</span>No properties yet. Land on an unowned tile and buy it, or propose a trade for one.</div>';
+      : '<div class="manage-empty"><span aria-hidden="true">🏠</span>' + esc(T('No properties yet. Land on an unowned tile and buy it, or propose a trade for one.')) + '</div>';
 
-    const footprint = buildings.houses + ' house' + (buildings.houses === 1 ? '' : 's') + (buildings.hotels ? ' · ' + buildings.hotels + ' hotel' + (buildings.hotels === 1 ? '' : 's') : '');
+    const footprint = T(buildings.houses === 1 ? '{0} house' : '{0} houses', buildings.houses) + (buildings.hotels ? ' · ' + T(buildings.hotels === 1 ? '{0} hotel' : '{0} hotels', buildings.hotels) : '');
 
     const foot = debt
-      ? '<button type="button" class="btn btn-primary" data-action="debt-pay"' + (p.cash >= debt.amount ? '' : ' disabled') + '>Pay ' + money(debt.amount) + '</button>' +
-        '<button type="button" class="btn btn-ghost" data-action="manage-close">Back</button>'
-      : '<button type="button" class="btn btn-primary" data-action="manage-close" data-autofocus>Done</button>';
+      ? '<button type="button" class="btn btn-primary" data-action="debt-pay"' + (p.cash >= debt.amount ? '' : ' disabled') + '>' + esc(T('Pay {0}', money(debt.amount))) + '</button>' +
+        '<button type="button" class="btn btn-ghost" data-action="manage-close">' + esc(T('Back')) + '</button>'
+      : '<button type="button" class="btn btn-primary" data-action="manage-close" data-autofocus>' + esc(T('Done')) + '</button>';
 
     return modalShell(
-      '<div class="modal-head"><div><span class="kicker kicker-cyan">' + esc(p.token) + ' ' + esc(p.name) + '’s portfolio</span><h2>Manage assets</h2></div>' +
-      '<button type="button" class="modal-close" data-action="manage-close" aria-label="Close manage assets">✕</button></div>' +
+      '<div class="modal-head"><div><span class="kicker kicker-cyan">' + esc(p.token) + ' ' + esc(T('{0}’s portfolio', p.name)) + '</span><h2>' + esc(T('Manage assets')) + '</h2></div>' +
+      '<button type="button" class="modal-close" data-action="manage-close" aria-label="' + esc(T('Close manage assets')) + '">✕</button></div>' +
       '<div class="manage-summary">' +
-        '<div class="summary-chip"><small>Cash</small><strong>' + money(p.cash) + '</strong></div>' +
-        '<div class="summary-chip"><small>Net worth</small><strong>' + money(E.netWorth(state, p.id)) + '</strong></div>' +
-        '<div class="summary-chip"><small>Properties</small><strong>' + props.length + '</strong></div>' +
-        '<div class="summary-chip"><small>Built</small><strong>' + esc(footprint) + '</strong></div>' +
+        '<div class="summary-chip"><small>' + esc(T('Cash')) + '</small><strong>' + money(p.cash) + '</strong></div>' +
+        '<div class="summary-chip"><small>' + esc(T('Net worth')) + '</small><strong>' + money(E.netWorth(state, p.id)) + '</strong></div>' +
+        '<div class="summary-chip"><small>' + esc(T('Properties')) + '</small><strong>' + props.length + '</strong></div>' +
+        '<div class="summary-chip"><small>' + esc(T('Built')) + '</small><strong>' + esc(footprint) + '</strong></div>' +
       '</div>' +
       callout +
       '<div class="asset-list">' + rows + '</div>' +
       '<div class="manage-foot">' + foot + '</div>',
-      { cls: 'modal-manage', dismissible: true, label: 'Manage assets' }
+      { cls: 'modal-manage', dismissible: true, label: T('Manage assets') }
     );
   }
 
@@ -1308,28 +1324,28 @@
   function tradeDraftError(m, t) {
     const p = E.currentPlayer(state);
     const partner = playerOf(t.toId);
-    if (!partner || partner.id === p.id) return 'Pick a different trade partner.';
+    if (!partner || partner.id === p.id) return T('Pick a different trade partner.');
     const total = t.offerProps.length + t.requestProps.length + t.offerCash + t.requestCash + t.offerJail + t.requestJail;
-    if (total <= 0) return 'Add at least one property, jail card, or cash amount to the offer.';
-    if (toInt(m.offerCash) > p.cash) return p.name + ' doesn’t have ' + money(toInt(m.offerCash)) + '.';
-    if (toInt(m.requestCash) > partner.cash) return partner.name + ' doesn’t have ' + money(toInt(m.requestCash)) + '.';
-    if (t.offerJail > p.jailCards) return p.name + ' doesn’t have that many Get Out of Jail Free cards.';
-    if (t.requestJail > partner.jailCards) return partner.name + ' doesn’t have that many Get Out of Jail Free cards.';
+    if (total <= 0) return T('Add at least one property, jail card, or cash amount to the offer.');
+    if (toInt(m.offerCash) > p.cash) return T('{0} doesn’t have {1}.', p.name, money(toInt(m.offerCash)));
+    if (toInt(m.requestCash) > partner.cash) return T('{0} doesn’t have {1}.', partner.name, money(toInt(m.requestCash)));
+    if (t.offerJail > p.jailCards) return T('{0} doesn’t have that many Get Out of Jail Free cards.', p.name);
+    if (t.requestJail > partner.jailCards) return T('{0} doesn’t have that many Get Out of Jail Free cards.', partner.name);
     return '';
   }
 
   function tradePreviewInfo(m) {
     const p = E.currentPlayer(state);
     const partner = playerOf(m.toId);
-    if (!partner) return { html: 'Pick a trade partner to get started.', error: 'No other player is available to trade with.' };
+    if (!partner) return { html: esc(T('Pick a trade partner to get started.')), error: T('No other player is available to trade with.') };
     const t = tradeFromDraft(m);
     const total = t.offerProps.length + t.requestProps.length + t.offerCash + t.requestCash + t.offerJail + t.requestJail;
     let html;
     if (total <= 0) {
-      html = '<strong>Build an offer:</strong> tick properties on either side, add cash, or offer a Get Out of Jail Free card. Both sides can include anything.';
+      html = T('<strong>Build an offer:</strong> tick properties on either side, add cash, or offer a Get Out of Jail Free card. Both sides can include anything.');
       return { html: html, error: '' };
     } else {
-      html = '<strong>Offer summary:</strong> ' + esc(E.describeTrade(state, t));
+      html = T('<strong>Offer summary:</strong> {0}', esc(E.describeTrade(state, t)));
     }
     return { html: html, error: tradeDraftError(m, t) };
   }
@@ -1339,7 +1355,7 @@
     const selected = side === 'offer' ? m.offerProps : m.requestProps;
     let propList;
     if (!props.length) {
-      propList = '<div class="trade-empty">' + (side === 'offer' ? 'You have no properties to offer yet.' : esc(player.name) + ' has no properties yet.') + '</div>';
+      propList = '<div class="trade-empty">' + (side === 'offer' ? esc(T('You have no properties to offer yet.')) : T('{0} has no properties yet.', esc(player.name))) + '</div>';
     } else {
       propList = props.map(function (id) {
         const s = D.getSpace(id);
@@ -1350,7 +1366,7 @@
           '<input type="checkbox" data-trade-prop="' + side + '" data-id="' + id + '"' + (checked ? ' checked' : '') + (hasHouses ? ' disabled' : '') + '>' +
           '<span class="tp-stripe" aria-hidden="true"></span>' +
           '<span class="tp-name">' + esc(s.name) + '</span>' +
-          (hasHouses ? '<span class="tp-tag">Sell buildings first</span>' : (own.mortgaged ? '<span class="tp-tag">Mortgaged</span>' : '')) +
+          (hasHouses ? '<span class="tp-tag">' + esc(T('Sell buildings first')) + '</span>' : (own.mortgaged ? '<span class="tp-tag">' + esc(T('Mortgaged')) + '</span>' : '')) +
         '</label>';
       }).join('');
     }
@@ -1360,17 +1376,17 @@
     const jailVal = Math.max(0, Math.floor(Number(m[jailKey]) || 0));
     let jailOpts = '';
     for (let k = 0; k <= player.jailCards; k++) {
-      jailOpts += '<option value="' + k + '"' + (jailVal === k ? ' selected' : '') + '>' + k + ' card' + (k === 1 ? '' : 's') + '</option>';
+      jailOpts += '<option value="' + k + '"' + (jailVal === k ? ' selected' : '') + '>' + esc(T(k === 0 ? 'No cards' : (k === 1 ? '{0} card' : '{0} cards'), k)) + '</option>';
     }
     return '<div class="trade-side">' +
       '<div class="trade-side-head"><span class="crew-token" style="--pcolor:' + player.color + '" aria-hidden="true">' + player.token + '</span>' +
-      '<div><strong>' + esc(player.name) + '</strong><small>' + (side === 'offer' ? 'You give' : 'You receive') + ' · ' + money(player.cash) + ' cash</small></div></div>' +
+      '<div><strong>' + esc(player.name) + '</strong><small>' + esc(side === 'offer' ? T('You give') : T('You receive')) + ' · ' + esc(T('{0} cash', money(player.cash))) + '</small></div></div>' +
       '<div class="trade-props">' + propList + '</div>' +
-      '<div class="trade-field"><label for="trade-cash-' + side + '">Cash (max ' + money(player.cash) + ')</label>' +
+      '<div class="trade-field"><label for="trade-cash-' + side + '">' + esc(T('Cash (max {0})', money(player.cash))) + '</label>' +
         '<span class="currency" aria-hidden="true">$</span>' +
         '<input id="trade-cash-' + side + '" type="number" inputmode="numeric" min="0" max="' + player.cash + '" step="10" data-trade-cash="' + side + '" value="' + esc(cashVal) + '" placeholder="0">' +
       '</div>' +
-      '<div class="trade-field"><label for="trade-jail-' + side + '">Get Out of Jail Free cards (' + player.jailCards + ')</label>' +
+      '<div class="trade-field"><label for="trade-jail-' + side + '">' + esc(T('Get Out of Jail Free cards ({0})', player.jailCards)) + '</label>' +
         '<select id="trade-jail-' + side + '" data-trade-jail="' + side + '"' + (player.jailCards > 0 ? '' : ' disabled') + '>' + jailOpts + '</select>' +
       '</div>' +
     '</div>';
@@ -1381,21 +1397,21 @@
     const partners = tradePartners(p);
     if (!partners.length) {
       return modalShell(
-        '<div class="modal-head"><div><span class="kicker kicker-mint">Propose a trade</span><h2>No trade partners</h2></div>' +
-        '<button type="button" class="modal-close" data-action="trade-close" aria-label="Close trade">✕</button></div>' +
-        '<p>There is nobody else left to trade with.</p>' +
-        '<div class="modal-actions"><button type="button" class="btn btn-primary" data-action="trade-close">Close</button></div>',
-        { cls: 'modal-trade', dismissible: true, label: 'Propose a trade' }
+        '<div class="modal-head"><div><span class="kicker kicker-mint">' + esc(T('Propose a trade')) + '</span><h2>' + esc(T('No trade partners')) + '</h2></div>' +
+        '<button type="button" class="modal-close" data-action="trade-close" aria-label="' + esc(T('Close trade')) + '">✕</button></div>' +
+        '<p>' + esc(T('There is nobody else left to trade with.')) + '</p>' +
+        '<div class="modal-actions"><button type="button" class="btn btn-primary" data-action="trade-close">' + esc(T('Close')) + '</button></div>',
+        { cls: 'modal-trade', dismissible: true, label: T('Propose a trade') }
       );
     }
     normalizeTradeDraft(m);
     const partner = playerOf(m.toId);
     const info = tradePreviewInfo(m);
     return modalShell(
-      '<div class="modal-head"><div><span class="kicker kicker-mint">Propose a trade</span>' +
-      '<h2>Make ' + esc(partner.name) + ' an offer</h2></div>' +
-      '<button type="button" class="modal-close" data-action="trade-close" aria-label="Close trade">✕</button></div>' +
-      '<div class="partner-row"><label for="trade-partner">Trade with</label>' +
+      '<div class="modal-head"><div><span class="kicker kicker-mint">' + esc(T('Propose a trade')) + '</span>' +
+      '<h2>' + T('Make {0} an offer', esc(partner.name)) + '</h2></div>' +
+      '<button type="button" class="modal-close" data-action="trade-close" aria-label="' + esc(T('Close trade')) + '">✕</button></div>' +
+      '<div class="partner-row"><label for="trade-partner">' + esc(T('Trade with')) + '</label>' +
         '<select id="trade-partner" class="select-input" data-trade-partner>' +
           partners.map(function (x) { return '<option value="' + x.id + '"' + (x.id === m.toId ? ' selected' : '') + '>' + esc(x.name) + ' (' + money(x.cash) + ')</option>'; }).join('') +
         '</select></div>' +
@@ -1403,10 +1419,10 @@
       '<div class="trade-preview" id="trade-preview" aria-live="polite">' + info.html + '</div>' +
       '<div class="trade-error" id="trade-error" role="alert">' + esc(info.error) + '</div>' +
       '<div class="modal-actions">' +
-        '<button type="button" class="btn btn-mint" data-action="trade-propose" data-autofocus>Send offer</button>' +
-        '<button type="button" class="btn btn-ghost" data-action="trade-close">Cancel</button>' +
+        '<button type="button" class="btn btn-mint" data-action="trade-propose" data-autofocus>' + esc(T('Send offer')) + '</button>' +
+        '<button type="button" class="btn btn-ghost" data-action="trade-close">' + esc(T('Cancel')) + '</button>' +
       '</div>',
-      { cls: 'modal-trade', dismissible: true, label: 'Propose a trade' }
+      { cls: 'modal-trade', dismissible: true, label: T('Propose a trade') }
     );
   }
 
@@ -1435,19 +1451,19 @@
     const owner = own ? playerOf(own.owner) : null;
     const isProp = D.isPropertySpace(s);
     const gcolor = s.group ? groupColor(s.group) : '#93a4c7';
-    let label = 'Tiles';
-    if (isProp) label = D.getSpaceTypeLabel(s);
-    else if (s.type === 'chance') label = 'Chance';
-    else if (s.type === 'chest') label = 'Community Chest';
-    else if (s.type === 'tax') label = 'Tax tile';
-    else if (s.type === 'go' || s.type === 'jail' || s.type === 'parking' || s.type === 'gotojail') label = 'Corner tile';
+    let label = T('Tiles');
+    if (isProp) label = T(D.getSpaceTypeLabel(s));
+    else if (s.type === 'chance') label = T('Chance');
+    else if (s.type === 'chest') label = T('Community Chest');
+    else if (s.type === 'tax') label = T('Tax tile');
+    else if (s.type === 'go' || s.type === 'jail' || s.type === 'parking' || s.type === 'gotojail') label = T('Corner tile');
 
     let pill = '';
     if (isProp) {
       if (own && owner) {
-        pill = '<div class="prop-owner" style="--pcolor:' + owner.color + '"><span class="mini-token" aria-hidden="true">' + owner.token + '</span>Owned by ' + esc(owner.name) + '</div>';
+        pill = '<div class="prop-owner" style="--pcolor:' + owner.color + '"><span class="mini-token" aria-hidden="true">' + owner.token + '</span>' + T('Owned by {0}', esc(owner.name)) + '</div>';
       } else {
-        pill = '<div class="prop-owner unowned">Unowned — available for ' + money(s.price) + '</div>';
+        pill = '<div class="prop-owner unowned">' + esc(T('Unowned — available for {0}', money(s.price))) + '</div>';
       }
     }
 
@@ -1458,75 +1474,75 @@
       const bs = own ? E.getBuildState(state, s.id) : null;
       const ownerCount = own ? ids.filter(function (id) { return state.owned[id] && state.owned[id].owner === own.owner; }).length : 0;
       const houseIdx = own ? own.houses : -1;
-      const labels = ['Base rent', '1 house', '2 houses', '3 houses', '4 houses', 'Hotel ★'];
+      const labels = [T('Base rent'), T('1 house'), T('2 houses'), T('3 houses'), T('4 houses'), T('Hotel ★')];
       const rows = s.rent.map(function (v, i) { return rentRowHtml(labels[i], money(v), i === houseIdx); }).join('');
       const rentNow = own ? (own.mortgaged ? money(0) : money(E.getRent(state, s.id, 7))) : '—';
-      body = '<p class="prop-desc">Part of the <strong>' + esc(group.name) + '</strong> color group. Own all ' + ids.length + ' properties to double base rent and build houses.</p>' +
+      body = '<p class="prop-desc">' + T('Part of the {0} color group. Own all {1} properties to double base rent and build houses.', '<strong>' + esc(group.name) + '</strong>', ids.length) + '</p>' +
         '<div class="prop-stats">' +
-          '<div class="prop-stat"><small>Price</small><strong>' + money(s.price) + '</strong></div>' +
-          '<div class="prop-stat"><small>Mortgage</small><strong>' + money(s.mortgage) + '</strong></div>' +
-          '<div class="prop-stat"><small>House cost</small><strong>' + money(s.houseCost) + '</strong></div>' +
-          '<div class="prop-stat"><small>Rent now</small><strong>' + rentNow + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Price')) + '</small><strong>' + money(s.price) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Mortgage')) + '</small><strong>' + money(s.mortgage) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('House cost')) + '</small><strong>' + money(s.houseCost) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Rent now')) + '</small><strong>' + rentNow + '</strong></div>' +
         '</div>' +
-        '<div class="prop-section-title">Rent table</div>' +
+        '<div class="prop-section-title">' + esc(T('Rent table')) + '</div>' +
         '<table class="rent-table"><tbody>' + rows + '</tbody></table>' +
         (own
-          ? '<div class="prop-note">' + esc(owner.name) + ' holds ' + ownerCount + ' of ' + ids.length + ' properties in this group.' +
-            (own.mortgaged ? ' This property is mortgaged — unmortgage for ' + money(bs.unmortgageCost) + ' to collect rent again.' : '') + '</div>'
+          ? '<div class="prop-note">' + T('{0} holds {1} of {2} properties in this group.', '<b>' + esc(owner.name) + '</b>', ownerCount, ids.length) +
+            (own.mortgaged ? ' ' + esc(T('This property is mortgaged — unmortgage for {0} to collect rent again.', money(bs.unmortgageCost))) : '') + '</div>'
           : '') +
-        '<p class="hint" style="margin-top:9px">Base rent doubles to ' + money(s.rent[0] * 2) + ' when one owner holds the whole color group. Upgrading to a Hotel costs ' + money(s.houseCost) + '.</p>';
+        '<p class="hint" style="margin-top:9px">' + T('Base rent doubles to {0} when one owner holds the whole color group. Upgrading to a Hotel costs {1}.', '<b>' + money(s.rent[0] * 2) + '</b>', '<b>' + money(s.houseCost) + '</b>') + '</p>';
     } else if (s.type === 'transport') {
       const typeIds = D.groupSpaces('transport');
       const ownedCount = own ? typeIds.filter(function (id) { return state.owned[id] && state.owned[id].owner === own.owner; }).length : 0;
       const values = [25, 50, 100, 200];
-      const names = ['1 railroad', '2 railroads', '3 railroads', '4 railroads'];
+      const names = [T('1 railroad'), T('2 railroads'), T('3 railroads'), T('4 railroads')];
       const rows = values.map(function (v, i) { return rentRowHtml(names[i], money(v), own && !own.mortgaged && ownedCount === i + 1); }).join('');
       body = '<p class="prop-desc">' + esc(s.desc) + '</p>' +
         '<div class="prop-stats">' +
-          '<div class="prop-stat"><small>Price</small><strong>' + money(s.price) + '</strong></div>' +
-          '<div class="prop-stat"><small>Mortgage</small><strong>' + money(s.mortgage) + '</strong></div>' +
-          '<div class="prop-stat"><small>Rent now</small><strong>' + (own ? (own.mortgaged ? money(0) : money(E.getRent(state, s.id, 0))) : '—') + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Price')) + '</small><strong>' + money(s.price) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Mortgage')) + '</small><strong>' + money(s.mortgage) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Rent now')) + '</small><strong>' + (own ? (own.mortgaged ? money(0) : money(E.getRent(state, s.id, 0))) : '—') + '</strong></div>' +
         '</div>' +
-        '<div class="prop-section-title">Railroad rent</div>' +
+        '<div class="prop-section-title">' + esc(T('Railroad rent')) + '</div>' +
         '<table class="rent-table"><tbody>' + rows + '</tbody></table>' +
-        (own ? '<div class="prop-note">' + esc(owner.name) + ' controls ' + ownedCount + ' of ' + typeIds.length + ' Railroads.</div>' : '');
+        (own ? '<div class="prop-note">' + T('{0} controls {1} of {2} Railroads.', '<b>' + esc(owner.name) + '</b>', ownedCount, typeIds.length) + '</div>' : '');
     } else if (s.type === 'utility') {
       const typeIds = D.groupSpaces('utility');
       const ownedCount = own ? typeIds.filter(function (id) { return state.owned[id] && state.owned[id].owner === own.owner; }).length : 0;
-      const rows = rentRowHtml('One utility', '4× dice total', own && !own.mortgaged && ownedCount === 1) +
-        rentRowHtml('Both utilities', '10× dice total', own && !own.mortgaged && ownedCount >= 2);
+      const rows = rentRowHtml(T('One utility'), esc(T('4× dice total')), own && !own.mortgaged && ownedCount === 1) +
+        rentRowHtml(T('Both utilities'), esc(T('10× dice total')), own && !own.mortgaged && ownedCount >= 2);
       body = '<p class="prop-desc">' + esc(s.desc) + '</p>' +
         '<div class="prop-stats">' +
-          '<div class="prop-stat"><small>Price</small><strong>' + money(s.price) + '</strong></div>' +
-          '<div class="prop-stat"><small>Mortgage</small><strong>' + money(s.mortgage) + '</strong></div>' +
-          '<div class="prop-stat"><small>Multiplier now</small><strong>' + (own ? (own.mortgaged ? money(0) : (ownedCount >= 2 ? '10× dice' : '4× dice')) : '—') + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Price')) + '</small><strong>' + money(s.price) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Mortgage')) + '</small><strong>' + money(s.mortgage) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Multiplier now')) + '</small><strong>' + (own ? (own.mortgaged ? money(0) : (ownedCount >= 2 ? esc(T('10× dice')) : esc(T('4× dice')))) : '—') + '</strong></div>' +
         '</div>' +
-        '<div class="prop-section-title">Utility rent</div>' +
+        '<div class="prop-section-title">' + esc(T('Utility rent')) + '</div>' +
         '<table class="rent-table"><tbody>' + rows + '</tbody></table>' +
-        (own ? '<div class="prop-note">' + esc(owner.name) + ' controls ' + ownedCount + ' of ' + typeIds.length + ' Utilities.</div>' : '');
+        (own ? '<div class="prop-note">' + T('{0} controls {1} of {2} Utilities.', '<b>' + esc(owner.name) + '</b>', ownedCount, typeIds.length) + '</div>' : '');
     } else {
-      const meta = CORNER_META[s.type];
+      const meta = cornerMeta(s.type);
       const icon = meta ? meta.icon : s.icon;
       const desc = s.desc || (meta ? meta.sub : '');
       body = '<div class="prop-special-icon" aria-hidden="true">' + icon + '</div>' +
         '<p class="prop-desc">' + esc(desc) + '</p>';
       if (s.type === 'tax') {
-        body += '<div class="prop-stats"><div class="prop-stat"><small>Fee</small><strong>' + money(s.amount) + '</strong></div>' +
-          '<div class="prop-stat"><small>Paid to</small><strong>The Bank</strong></div></div>';
+        body += '<div class="prop-stats"><div class="prop-stat"><small>' + esc(T('Fee')) + '</small><strong>' + money(s.amount) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Paid to')) + '</small><strong>' + esc(T('The Bank')) + '</strong></div></div>';
       } else if (s.type === 'chance' || s.type === 'chest') {
-        body += '<div class="prop-note">' + (s.type === 'chance' ? 'Chance cards bring windfalls, fees, repairs, and surprise trips. The deck reshuffles automatically when empty.' : 'Community Chest cards bring bank errors, dividends, fees, and official orders. The deck reshuffles automatically when empty.') + '</div>';
+        body += '<div class="prop-note">' + esc(s.type === 'chance' ? T('Chance cards bring windfalls, fees, repairs, and surprise trips. The deck reshuffles automatically when empty.') : T('Community Chest cards bring bank errors, dividends, fees, and official orders. The deck reshuffles automatically when empty.')) + '</div>';
       } else if (s.type === 'go') {
-        body += '<div class="prop-stats"><div class="prop-stat"><small>Salary</small><strong>' + money(state.settings.goSalary) + '</strong></div>' +
-          '<div class="prop-stat"><small>Paid when</small><strong>Passing or landing</strong></div></div>';
+        body += '<div class="prop-stats"><div class="prop-stat"><small>' + esc(T('Salary')) + '</small><strong>' + money(state.settings.goSalary) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Paid when')) + '</small><strong>' + esc(T('Passing or landing')) + '</strong></div></div>';
       } else if (s.type === 'jail') {
-        body += '<div class="prop-stats"><div class="prop-stat"><small>Fine</small><strong>' + money(state.settings.jailFine) + '</strong></div>' +
-          '<div class="prop-stat"><small>Escape</small><strong>Doubles or pass</strong></div>' +
-          '<div class="prop-stat"><small>Max tries</small><strong>3 turns</strong></div></div>';
+        body += '<div class="prop-stats"><div class="prop-stat"><small>' + esc(T('Fine')) + '</small><strong>' + money(state.settings.jailFine) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Escape')) + '</small><strong>' + esc(T('Doubles or pass')) + '</strong></div>' +
+          '<div class="prop-stat"><small>' + esc(T('Max tries')) + '</small><strong>' + esc(T('3 turns')) + '</strong></div></div>';
       }
     }
 
     return modalShell(
-      '<button type="button" class="modal-close prop-close" data-action="property-close" aria-label="Close tile details">✕</button>' +
+      '<button type="button" class="modal-close prop-close" data-action="property-close" aria-label="' + esc(T('Close tile details')) + '">✕</button>' +
       '<div class="prop-banner" aria-hidden="true"></div>' +
       '<div class="prop-head">' +
         '<span class="kicker" style="color:' + (isProp ? gcolor : '#c8102e') + '">' + esc(label) + '</span>' +
@@ -1571,7 +1587,7 @@
     if (busy || !state) return null;
     const res = fn();
     if (!res || !res.ok) {
-      toast((res && res.error) || 'You cannot do that right now.', 'error');
+      toast((res && res.error) || T('You cannot do that right now.'), 'error');
       Sound.play('error');
       return null;
     }
@@ -1583,20 +1599,20 @@
     if (busy || !state || state.phase !== 'roll') return;
     if (state.pendingCard || state.pendingDebt || state.pendingTrade) return;
     const dice = E.rollDice(Math.random);
-    setBusy(true, 'Rolling the dice…');
+    setBusy(true, T('Rolling the dice…'));
     await animateDice(dice[0], dice[1]);
     if (!state || state.phase !== 'roll') { setBusy(false); return; }
-    setBusy(true, 'Moving around the board…');
+    setBusy(true, T('Moving around the board…'));
     let res;
     try {
       res = await E.performRoll(state, dice[0], dice[1], Math.random, makeHooks());
     } catch (err) {
-      recoverAfterError('Something went wrong while rolling. Your turn was restored.');
+      recoverAfterError(T('Something went wrong while rolling. Your turn was restored.'));
       return;
     }
     setBusy(false);
     if (res && !res.ok) {
-      toast(res.error || 'You cannot roll right now.', 'error');
+      toast(res.error || T('You cannot roll right now.'), 'error');
       renderGame();
       renderModal();
       return;
@@ -1608,24 +1624,24 @@
     else if (state.pendingBuy) snd = 'click';
     else if (res && (res.tripleJail || res.jailTurns || res.escaped || (res.forcedFine && !res.moved))) snd = 'jail';
     afterAsync(snd);
-    if (res && res.tripleJail) toast('Three doubles in a row — straight to Jail!', 'error');
-    else if (res && res.jailTurns) toast('No doubles — still in Jail (' + res.jailTurns + '/3).');
-    else if (res && res.escaped) toast('Doubles! You broke out of Jail.');
+    if (res && res.tripleJail) toast(T('Three doubles in a row — straight to Jail!'), 'error');
+    else if (res && res.jailTurns) toast(T('No doubles — still in Jail ({0}/3).', res.jailTurns));
+    else if (res && res.escaped) toast(T('Doubles! You broke out of Jail.'));
   }
 
   async function doApplyCard() {
     if (busy || !state || !state.pendingCard) return;
     ui.suppressAutoModal = true;
     renderModal();
-    setBusy(true, 'Resolving the card…');
+    setBusy(true, T('Resolving the card…'));
     let res;
     try {
       res = await E.applyPendingCard(state, Math.random, makeHooks());
     } catch (err) {
-      recoverAfterError('Something went wrong resolving the card. Your turn was restored.');
+      recoverAfterError(T('Something went wrong resolving the card. Your turn was restored.'));
       return;
     }
-    if (res && !res.ok) toast(res.error || 'Could not resolve the card.', 'error');
+    if (res && !res.ok) toast(res.error || T('Could not resolve the card.'), 'error');
     let snd = 'turn';
     if (state.phase === 'gameover') snd = 'win';
     else if (state.pendingDebt) snd = 'pay';
@@ -1640,7 +1656,7 @@
     const debt = state.pendingDebt;
     const p = E.currentPlayer(state);
     if (!p || p.cash < debt.amount) {
-      toast('You still need ' + money(debt.amount - (p ? p.cash : 0)) + '. Sell houses and hotels or mortgage properties first.', 'error');
+      toast(T('You still need {0}. Sell houses and hotels or mortgage properties first.', money(debt.amount - (p ? p.cash : 0))), 'error');
       Sound.play('error');
       return;
     }
@@ -1648,15 +1664,15 @@
     ui.modal = null;
     ui.suppressAutoModal = true;
     renderModal();
-    setBusy(true, jailMove ? 'Leaving Jail…' : 'Paying ' + money(debt.amount) + '…');
+    setBusy(true, jailMove ? T('Leaving Jail…') : T('Paying {0}…', money(debt.amount)));
     let res;
     try {
       res = await E.payDebt(state, Math.random, makeHooks());
     } catch (err) {
-      recoverAfterError('Something went wrong settling the debt. Your turn was restored.');
+      recoverAfterError(T('Something went wrong settling the debt. Your turn was restored.'));
       return;
     }
-    if (res && !res.ok) toast(res.error || 'Could not pay the debt.', 'error');
+    if (res && !res.ok) toast(res.error || T('Could not pay the debt.'), 'error');
     let snd = 'pay';
     if (state.phase === 'gameover') snd = 'win';
     else if (state.pendingCard) snd = 'card';
@@ -1669,7 +1685,7 @@
     if (busy || !state || state.phase !== 'action') return;
     const res = E.endTurn(state);
     if (!res || !res.ok) {
-      toast((res && res.error) || 'Resolve the current prompt before ending your turn.', 'error');
+      toast((res && res.error) || T('Resolve the current prompt before ending your turn.'), 'error');
       Sound.play('error');
       return;
     }
@@ -1677,11 +1693,11 @@
     if (state.phase === 'gameover') {
       ui.resultsDismissed = false;
       commitChange('win');
-      toast('Game over — final results are in!', 'success');
+      toast(T('Game over — final results are in!'), 'success');
     } else {
       commitChange('turn');
       const cur = E.currentPlayer(state);
-      if (cur) toast('Round ' + state.round + ' — ' + cur.name + '’s turn.');
+      if (cur) toast(T('Round {0} — {1}’s turn.', state.round, cur.name));
     }
   }
 
@@ -1692,20 +1708,20 @@
       type: 'confirm',
       tone: 'danger',
       icon: '💀',
-      kicker: 'Point of no return',
-      title: 'Declare bankruptcy?',
-      message: (p ? p.name : 'This player') + ' will sell every house and hotel at half price, hand over all cash and properties to the creditor (or the bank), and leave the game for good.',
-      confirmLabel: 'Yes, declare bankruptcy',
-      cancelLabel: 'Keep fighting',
+      kicker: T('Point of no return'),
+      title: T('Declare bankruptcy?'),
+      message: T('{0} will sell every house and hotel at half price, hand over all cash and properties to the creditor (or the bank), and leave the game for good.', p ? p.name : T('This player')),
+      confirmLabel: T('Yes, declare bankruptcy'),
+      cancelLabel: T('Keep fighting'),
       onConfirm: function () {
         ui.modal = null;
         if (busy || !state) return;
         const res = E.declareBankruptcy(state);
-        if (!res || !res.ok) { toast((res && res.error) || 'Could not declare bankruptcy.', 'error'); commitChange('error'); return; }
+        if (!res || !res.ok) { toast((res && res.error) || T('Could not declare bankruptcy.'), 'error'); commitChange('error'); return; }
         const over = state.phase === 'gameover';
         if (over) ui.resultsDismissed = false;
         commitChange(over ? 'win' : 'pay');
-        toast(over ? 'Game over — we have a winner!' : 'Bankruptcy declared. Next player, please.', over ? 'success' : '');
+        toast(over ? T('Game over — we have a winner!') : T('Bankruptcy declared. Next player, please.'), over ? 'success' : '');
       }
     };
     renderModal();
@@ -1737,37 +1753,37 @@
     const res = E.proposeTrade(state, draft);
     if (!res || !res.ok) {
       const err = $('#trade-error');
-      if (err) err.textContent = (res && res.error) || 'This offer is not valid.';
+      if (err) err.textContent = (res && res.error) || T('This offer is not valid.');
       Sound.play('error');
       return;
     }
     const partner = playerOf(draft.toId);
     ui.modal = null;
     commitChange('trade');
-    toast('Offer sent to ' + (partner ? partner.name : 'your partner') + '. Hand over the device!', 'success');
+    toast(T('Offer sent to {0}. Hand over the device!', partner ? partner.name : T('your partner')), 'success');
   }
 
   function acceptOffer() {
     if (busy || !state || !state.pendingTrade) return;
     const res = E.acceptTrade(state);
     if (!res || !res.ok) {
-      toast((res && res.error) || 'That trade is no longer valid.', 'error');
+      toast((res && res.error) || T('That trade is no longer valid.'), 'error');
       commitChange('error');
       return;
     }
     commitChange('trade');
-    toast('Trade accepted!', 'success');
+    toast(T('Trade accepted!'), 'success');
   }
 
   function declineOffer() {
     if (busy || !state || !state.pendingTrade) return;
     const res = E.rejectTrade(state);
     if (!res || !res.ok) {
-      toast((res && res.error) || 'Could not decline the offer.', 'error');
+      toast((res && res.error) || T('Could not decline the offer.'), 'error');
       return;
     }
     commitChange('click');
-    toast('Trade declined.');
+    toast(T('Trade declined.'));
   }
 
   function doAssetAction(op, spaceId) {
@@ -1781,7 +1797,7 @@
     else if (op === 'unmortgage') { res = E.unmortgageProperty(state, id); }
     else return;
     if (!res || !res.ok) {
-      toast((res && res.error) || 'You cannot do that right now.', 'error');
+      toast((res && res.error) || T('You cannot do that right now.'), 'error');
       Sound.play('error');
       return;
     }
@@ -1795,11 +1811,12 @@
   function continueGame() {
     const loaded = loadSavedGame();
     if (!loaded) {
-      toast('No saved game found on this device.', 'error');
+      toast(T('No saved game found on this device.'), 'error');
       updateMenu();
       return;
     }
     state = loaded;
+    if (E.localizeState) E.localizeState(state);
     ui.modal = null;
     ui.resultsDismissed = false;
     ui.logCollapsed = false;
@@ -1831,7 +1848,7 @@
     const modeId = state.settings.modeId;
     let fresh;
     try { fresh = E.createGame({ players: players, modeId: modeId }); }
-    catch (err) { toast('Could not start the rematch.', 'error'); return; }
+    catch (err) { toast(T('Could not start the rematch.'), 'error'); return; }
     state = fresh;
     ui.modal = null;
     ui.resultsDismissed = false;
@@ -1844,7 +1861,7 @@
     saveGame();
     showScreen('game');
     Sound.play('turn');
-    toast('Rematch! Round 1 — ' + state.players[state.active].name + ' starts.', 'success');
+    toast(T('Rematch! Round 1 — {0} starts.', state.players[state.active].name), 'success');
   }
 
   function abandonGame() {
@@ -1855,7 +1872,7 @@
     ui.resultsDismissed = false;
     ui.setup = defaultSetup();
     showScreen('menu');
-    toast('Saved game deleted.');
+    toast(T('Saved game deleted.'));
   }
 
   function requestAbandon() {
@@ -1863,10 +1880,10 @@
       type: 'confirm',
       tone: 'danger',
       icon: '🗑️',
-      title: 'Abandon this game?',
-      message: 'The saved game will be deleted from this device. This cannot be undone.',
-      confirmLabel: 'Delete & exit to menu',
-      cancelLabel: 'Keep playing',
+      title: T('Abandon this game?'),
+      message: T('The saved game will be deleted from this device. This cannot be undone.'),
+      confirmLabel: T('Delete & exit to menu'),
+      cancelLabel: T('Keep playing'),
       onConfirm: abandonGame
     };
     renderModal();
@@ -1879,12 +1896,12 @@
       type: 'confirm',
       tone: 'normal',
       icon: '🏁',
-      title: 'Set up a new game?',
+      title: T('Set up a new game?'),
       message: unfinished
-        ? 'Your current game stays saved on this device until you start the new game, so you can still come back to it.'
-        : 'You will return to the player setup screen to choose players and a game format.',
-      confirmLabel: 'Set up new game',
-      cancelLabel: 'Back to menu',
+        ? T('Your current game stays saved on this device until you start the new game, so you can still come back to it.')
+        : T('You will return to the player setup screen to choose players and a game format.'),
+      confirmLabel: T('Set up new game'),
+      cancelLabel: T('Back to menu'),
       onConfirm: goSetupFresh
     };
     renderModal();
@@ -1902,6 +1919,9 @@
   /* ------------------------------------------------------------------ */
 
   const ACTIONS = {
+    /* language */
+    'lang-set': function (el) { setLanguage(el.getAttribute('data-lang')); },
+
     /* menu */
     'menu-continue': function () { continueGame(); },
     'menu-new': function () { goSetupFresh(); },
@@ -1951,17 +1971,17 @@
       if (busy || !state || !state.pendingBuy) return;
       const s = D.getSpace(state.pendingBuy.spaceId);
       const res = runSync(function () { return E.buyProperty(state); }, 'buy');
-      if (res && s) toast('Bought ' + s.name + ' for ' + money(s.price) + '!', 'success');
+      if (res && s) toast(T('Bought {0} for {1}!', s.name, money(s.price)), 'success');
     },
     'pass-buy': function () { runSync(function () { return E.passBuy(state); }, 'click'); },
     'end-turn': function () { doEndTurn(); },
     'pay-jail-fine': function () {
       const res = runSync(function () { return E.payJailFine(state); }, 'pay');
-      if (res) toast('Fine paid — you are free to roll.');
+      if (res) toast(T('Fine paid — you are free to roll.'));
     },
     'use-jail-card': function () {
       const res = runSync(function () { return E.useJailCard(state); }, 'card');
-      if (res) toast('Pass used — you are free to roll.');
+      if (res) toast(T('Pass used — you are free to roll.'));
     },
     'open-manage': function () { openManage(); },
     'debt-manage': function () { openManage(); },
@@ -1997,7 +2017,7 @@
       saveGame();
       ui.modal = null;
       showScreen('menu');
-      toast('Game saved on this device. See you soon!', 'success');
+      toast(T('Game saved on this device. See you soon!'), 'success');
     },
     'menu-new': function () { requestNewFromMenu(); },
     'menu-abandon': function () { requestAbandon(); },
@@ -2133,7 +2153,7 @@
   function promptInstall() {
     const prompt = ui.installPrompt;
     if (!prompt) {
-      toast('To install, use your browser menu → “Add to Home screen” or “Install app”.');
+      toast(T('To install, use your browser menu → “Add to Home screen” or “Install app”.'));
       return;
     }
     ui.installPrompt = null;
@@ -2142,7 +2162,7 @@
       prompt.prompt();
       if (prompt.userChoice && prompt.userChoice.then) {
         prompt.userChoice.then(function (choice) {
-          if (choice && choice.outcome === 'accepted') toast('Installing Monopoly — enjoy offline game nights!', 'success');
+          if (choice && choice.outcome === 'accepted') toast(T('Installing Monopoly — enjoy offline game nights!'), 'success');
         }).catch(function () { /* ignore */ });
       }
     } catch (e) { /* ignore */ }
@@ -2157,7 +2177,7 @@
     window.addEventListener('appinstalled', function () {
       ui.installPrompt = null;
       updateMenu();
-      toast('Monopoly installed! You can launch it offline from your home screen.', 'success');
+      toast(T('Monopoly installed! You can launch it offline from your home screen.'), 'success');
     });
   }
 
@@ -2177,10 +2197,51 @@
   /* Boot                                                                */
   /* ------------------------------------------------------------------ */
 
+  /* ------------------------------------------------------------------ */
+  /* Language                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function updateLangUI() {
+    const cur = I18n.getLang();
+    $$('.lang-btn').forEach(function (btn) {
+      const on = btn.getAttribute('data-lang') === cur;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function applyLanguage() {
+    I18n.applyStatic(document);
+    boardSig = '';
+    lastLogId = -1;
+    updateSoundUI();
+    updateLangUI();
+    if (state) {
+      if (E.localizeState) E.localizeState(state);
+      if (ui.screen === 'game') renderGame();
+      renderModal();
+    }
+    if (ui.screen === 'menu') updateMenu();
+    if (ui.screen === 'setup') renderSetup();
+  }
+
+  function setLanguage(code) {
+    if (!code || code === I18n.getLang()) return;
+    I18n.setLang(code);
+    Sound.play('click');
+  }
+
   function init() {
     // Retired editions: drop their old storage keys so nothing stale lingers on this device.
     storageRemove('moonopoly.save.v1');
     storageRemove('moonopoly.settings.v1');
+    if (I18n) {
+      I18n.attach(D);
+      E.setTranslator(T);
+      I18n.onChange(applyLanguage);
+      I18n.setLang(I18n.getLang(), { silent: true });
+      I18n.applyStatic(document);
+    }
     const settings = completeSettings();
     soundOn = settings.sound;
     savedModeId = settings.modeId;
@@ -2195,6 +2256,7 @@
 
     ui.setup = defaultSetup();
     updateSoundUI();
+    updateLangUI();
     updateMenu();
     showScreen('menu');
 

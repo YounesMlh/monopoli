@@ -6,6 +6,21 @@
   const SAVE_VERSION = 2;
   const LOG_LIMIT = 140;
 
+  /* Translation hook: the app installs a translator so engine messages (logs, errors,
+     build/trade reasons) follow the chosen language. Without one everything stays English. */
+  let translator = null;
+  function setTranslator(fn) { translator = typeof fn === 'function' ? fn : null; }
+  function L(text, ...args) {
+    if (translator) {
+      try { return translator(text, ...args); } catch (e) { /* fall back to English */ }
+    }
+    if (!args.length) return text;
+    return String(text).replace(/\{(\d+)\}/g, function (m, i) {
+      const v = args[Number(i)];
+      return v == null ? m : String(v);
+    });
+  }
+
   /* ------------------------------------------------------------------ */
   /* Small utilities                                                     */
   /* ------------------------------------------------------------------ */
@@ -80,12 +95,12 @@
     const mode = D.modeById(config.modeId || 'classic');
     const rng = config.rng || Math.random;
     const input = Array.isArray(config.players) ? config.players : [];
-    if (input.length < D.MIN_PLAYERS) throw new Error('Monopoly needs at least ' + D.MIN_PLAYERS + ' players.');
-    if (input.length > D.MAX_PLAYERS) throw new Error('Monopoly supports up to ' + D.MAX_PLAYERS + ' players.');
+    if (input.length < D.MIN_PLAYERS) throw new Error(L('Monopoly needs at least {0} players.', D.MIN_PLAYERS));
+    if (input.length > D.MAX_PLAYERS) throw new Error(L('Monopoly supports up to {0} players.', D.MAX_PLAYERS));
 
     const usedTokens = {};
     const players = input.slice(0, D.MAX_PLAYERS).map(function (raw, i) {
-      const name = String(raw && raw.name != null ? raw.name : '').trim().slice(0, 18) || ('Player ' + (i + 1));
+      const name = String(raw && raw.name != null ? raw.name : '').trim().slice(0, 18) || L('Player {0}', i + 1);
       let token = raw && raw.token && D.TOKENS.some(function (t) { return t.icon === raw.token; }) ? raw.token : null;
       if (!token || usedTokens[token]) {
         token = D.TOKENS.find(function (t) { return !usedTokens[t.icon]; }).icon;
@@ -141,8 +156,8 @@
       lastLanded: null
     };
 
-    addLog(state, mode.name + ' — ' + players.length + ' players start at GO.', 'start');
-    addLog(state, 'Round 1 — ' + players[0].name + ' starts. Roll the dice!', 'turn', players[0].id);
+    addLog(state, L('{0} — {1} players start at GO.', mode.name, players.length), 'start');
+    addLog(state, L('Round 1 — {0} starts. Roll the dice!', players[0].name), 'turn', players[0].id);
     return state;
   }
 
@@ -233,11 +248,11 @@
     };
     if (space.type !== 'property') {
       base.canMortgage = own.houses === 0 && !own.mortgaged;
-      base.mortgageReason = own.mortgaged ? 'Already mortgaged.' : 'Buildings must be sold first.';
+      base.mortgageReason = own.mortgaged ? L('Already mortgaged.') : L('Buildings must be sold first.');
       base.canUnmortgage = own.mortgaged && owner.cash >= unmortgageCost;
-      base.unmortgageReason = !own.mortgaged ? 'Not mortgaged.' : (owner.cash < unmortgageCost ? 'Not enough cash.' : '');
-      base.sellReason = 'Only houses can be sold.';
-      base.buildReason = 'Only color-group properties can hold houses.';
+      base.unmortgageReason = !own.mortgaged ? L('Not mortgaged.') : (owner.cash < unmortgageCost ? L('Not enough cash.') : '');
+      base.sellReason = L('Only houses can be sold.');
+      base.buildReason = L('Only color-group properties can hold houses.');
       return base;
     }
     const group = D.GROUPS[space.group];
@@ -251,25 +266,25 @@
     const noBuildings = housesArr.every(function (h) { return h === 0; });
 
     base.canBuild = full && !anyMortgaged && own.houses < D.MAX_HABITATS && own.houses === minH;
-    if (!full) base.buildReason = 'Own the whole color group first.';
-    else if (anyMortgaged) base.buildReason = 'Unmortgage the whole group first.';
-    else if (own.houses >= D.MAX_HABITATS) base.buildReason = 'Already a hotel.';
-    else if (own.houses !== minH) base.buildReason = 'Build evenly across the group.';
+    if (!full) base.buildReason = L('Own the whole color group first.');
+    else if (anyMortgaged) base.buildReason = L('Unmortgage the whole group first.');
+    else if (own.houses >= D.MAX_HABITATS) base.buildReason = L('Already a hotel.');
+    else if (own.houses !== minH) base.buildReason = L('Build evenly across the group.');
 
     base.canSell = own.houses > 0 && own.houses === maxH;
     base.buildCost = space.houseCost;
     base.sellValue = Math.floor(space.houseCost / 2);
-    base.sellReason = own.houses <= 0 ? 'No houses to sell.' : (own.houses !== maxH ? 'Sell evenly across the group.' : '');
+    base.sellReason = own.houses <= 0 ? L('No houses to sell.') : (own.houses !== maxH ? L('Sell evenly across the group.') : '');
 
     base.canMortgage = own.houses === 0 && !own.mortgaged && noBuildings;
-    if (own.mortgaged) base.mortgageReason = 'Already mortgaged.';
-    else if (own.houses > 0) base.mortgageReason = 'Sell houses first.';
-    else if (!noBuildings) base.mortgageReason = 'Sell all houses in this group first.';
+    if (own.mortgaged) base.mortgageReason = L('Already mortgaged.');
+    else if (own.houses > 0) base.mortgageReason = L('Sell houses first.');
+    else if (!noBuildings) base.mortgageReason = L('Sell all houses in this group first.');
     else base.mortgageReason = '';
 
     base.canUnmortgage = own.mortgaged && owner.cash >= unmortgageCost;
-    if (!own.mortgaged) base.unmortgageReason = 'Not mortgaged.';
-    else if (owner.cash < unmortgageCost) base.unmortgageReason = 'Not enough cash.';
+    if (!own.mortgaged) base.unmortgageReason = L('Not mortgaged.');
+    else if (owner.cash < unmortgageCost) base.unmortgageReason = L('Not enough cash.');
     else base.unmortgageReason = '';
     return base;
   }
@@ -302,16 +317,36 @@
       return true;
     }
     const fallback = (state.turn.doubles && !p.inJail) ? 'roll' : 'action';
+    const reasonKey = options.reason || 'payment';
+    const reasonArgs = options.reasonArgs || [];
     state.pendingDebt = {
       playerId: p.id,
       amount: amount,
-      reason: options.reason || 'payment',
+      reason: L(reasonKey, ...reasonArgs),
+      reasonKey: reasonKey,
+      reasonArgs: reasonArgs,
+      reasonSpaceId: options.reasonSpaceId == null ? null : options.reasonSpaceId,
       creditorId: creditorId,
       after: options.after || { type: 'resume', phase: fallback }
     };
     state.phase = 'debt';
-    addLog(state, p.name + ' owes ' + formatMoney(amount) + ' (' + state.pendingDebt.reason + ') and must raise cash.', 'danger', p.id);
+    addLog(state, L('{0} owes {1} ({2}) and must raise cash.', p.name, formatMoney(amount), state.pendingDebt.reason), 'danger', p.id);
     return false;
+  }
+
+  function localizeState(state) {
+    if (!state) return state;
+    const d = state.pendingDebt;
+    if (d && typeof d.reasonKey === 'string') {
+      const args = Array.isArray(d.reasonArgs) ? d.reasonArgs.slice() : [];
+      if (d.reasonSpaceId != null) {
+        const sp = D.getSpace(d.reasonSpaceId);
+        // Re-derive the (possibly translated) space name so a mid-debt language switch never mixes languages.
+        if (sp) { if (args.length) args[0] = sp.name; else d.reasonKey = sp.name; }
+      }
+      d.reason = L(d.reasonKey, ...args);
+    }
+    return state;
   }
 
   function goToJail(state, player) {
@@ -341,7 +376,7 @@
       if (player.pos === 0) {
         passedGo = true;
         player.cash += state.settings.goSalary;
-        addLog(state, player.name + ' passed GO and collected ' + formatMoney(state.settings.goSalary) + '.', 'money', player.id);
+        addLog(state, L('{0} passed GO and collected {1}.', player.name, formatMoney(state.settings.goSalary)), 'money', player.id);
       }
       if (hooks && typeof hooks.step === 'function') {
         await hooks.step({
@@ -374,7 +409,7 @@
     const cardId = state.decks[deck].shift();
     state.decks[deck].push(cardId);
     state.pendingCard = { deck: deck, cardId: cardId };
-    addLog(state, currentPlayer(state).name + ' draws a ' + D.DECK_NAMES[deck] + ' card.', 'card', currentPlayer(state).id);
+    addLog(state, L('{0} draws a {1} card.', currentPlayer(state).name, D.DECK_NAMES[deck]), 'card', currentPlayer(state).id);
   }
 
   async function resolveLanding(state, rng, options) {
@@ -391,32 +426,32 @@
         if (p.cash >= space.price) {
           state.phase = 'buy';
           state.pendingBuy = { spaceId: space.id };
-          addLog(state, p.name + ' landed on ' + space.name + ' — for sale for ' + formatMoney(space.price) + '.', 'land', p.id);
+          addLog(state, L('{0} landed on {1} — for sale for {2}.', p.name, space.name, formatMoney(space.price)), 'land', p.id);
         } else {
-          addLog(state, p.name + ' landed on ' + space.name + ' but cannot afford ' + formatMoney(space.price) + '.', 'land', p.id);
+          addLog(state, L('{0} landed on {1} but cannot afford {2}.', p.name, space.name, formatMoney(space.price)), 'land', p.id);
         }
       } else if (own.owner === p.id) {
-        addLog(state, p.name + ' is home at ' + space.name + '.', 'land', p.id);
+        addLog(state, L('{0} is home at {1}.', p.name, space.name), 'land', p.id);
       } else if (own.mortgaged) {
-        addLog(state, space.name + ' is mortgaged — no rent is due.', 'land', p.id);
+        addLog(state, L('{0} is mortgaged — no rent is due.', space.name), 'land', p.id);
       } else {
         const owner = getPlayer(state, own.owner);
         const rent = getRent(state, space.id, diceTotal);
-        const paid = charge(state, p.id, rent, { creditorId: owner.id, reason: 'rent at ' + space.name });
-        if (paid) addLog(state, p.name + ' paid ' + formatMoney(rent) + ' rent to ' + owner.name + ' at ' + space.name + '.', 'rent', p.id);
+        const paid = charge(state, p.id, rent, { creditorId: owner.id, reason: 'Rent at {0}', reasonArgs: [space.name], reasonSpaceId: space.id });
+        if (paid) addLog(state, L('{0} paid {1} rent to {2} at {3}.', p.name, formatMoney(rent), owner.name, space.name), 'rent', p.id);
       }
     } else if (space.type === 'tax') {
-      const paid = charge(state, p.id, space.amount, { reason: space.name });
-      if (paid) addLog(state, p.name + ' paid ' + formatMoney(space.amount) + ' for ' + space.name + '.', 'fee', p.id);
+      const paid = charge(state, p.id, space.amount, { reason: space.name, reasonSpaceId: space.id });
+      if (paid) addLog(state, L('{0} paid {1} for {2}.', p.name, formatMoney(space.amount), space.name), 'fee', p.id);
     } else if (space.type === 'chance' || space.type === 'chest') {
       drawCard(state, space.type);
     } else if (space.type === 'gotojail') {
       goToJail(state, p);
-      addLog(state, p.name + ' was sent directly to Jail!', 'jail', p.id);
+      addLog(state, L('{0} was sent directly to Jail!', p.name), 'jail', p.id);
     } else if (space.type === 'jail') {
-      addLog(state, p.name + ' is just visiting Jail.', 'land', p.id);
+      addLog(state, L('{0} is just visiting Jail.', p.name), 'land', p.id);
     } else if (space.type === 'parking') {
-      addLog(state, p.name + ' relaxes at Free Parking.', 'land', p.id);
+      addLog(state, L('{0} relaxes at Free Parking.', p.name), 'land', p.id);
     }
     // 'go' salary is handled by movement.
   }
@@ -426,10 +461,10 @@
   /* ------------------------------------------------------------------ */
 
   async function performRoll(state, d1, d2, rng, hooks) {
-    if (state.phase !== 'roll') return { ok: false, error: 'It is not time to roll.' };
-    if (isBusy(state) || state.pendingBuy) return { ok: false, error: 'Resolve the current prompt first.' };
+    if (state.phase !== 'roll') return { ok: false, error: L('It is not time to roll.') };
+    if (isBusy(state) || state.pendingBuy) return { ok: false, error: L('Resolve the current prompt first.') };
     const p = currentPlayer(state);
-    if (!p || p.bankrupt) return { ok: false, error: 'No active player.' };
+    if (!p || p.bankrupt) return { ok: false, error: L('No active player.') };
 
     d1 = clampInt(d1, 1, 6, 1);
     d2 = clampInt(d2, 1, 6, 1);
@@ -445,7 +480,7 @@
         p.jailTurns = 0;
         state.turn.doubles = false;
         state.doublesCount = 0;
-        addLog(state, p.name + ' rolled doubles (' + d1 + ' + ' + d2 + ') and got out of Jail!', 'jail', p.id);
+        addLog(state, L('{0} rolled doubles ({1} + {2}) and got out of Jail!', p.name, d1, d2), 'jail', p.id);
         await movePlayerForward(state, p, total, hooks);
         await resolveLanding(state, rng, { diceTotal: total, hooks: hooks });
         finalizeLanding(state);
@@ -457,7 +492,7 @@
       state.doublesCount = 0;
       if (p.jailTurns < D.JAIL_MAX_TURNS) {
         state.phase = 'action';
-        addLog(state, p.name + ' rolled ' + total + ' in Jail — no doubles (' + p.jailTurns + '/' + D.JAIL_MAX_TURNS + ').', 'jail', p.id);
+        addLog(state, L('{0} rolled {1} in Jail — no doubles ({2}/{3}).', p.name, total, p.jailTurns, D.JAIL_MAX_TURNS), 'jail', p.id);
         return { ok: true, dice: [d1, d2], total: total, double: false, moved: false, jailTurns: p.jailTurns };
       }
 
@@ -472,7 +507,7 @@
       }
       p.inJail = false;
       p.jailTurns = 0;
-      addLog(state, p.name + ' paid the ' + formatMoney(fine) + ' fine after three tries and leaves Jail.', 'jail', p.id);
+      addLog(state, L('{0} paid the {1} fine after three tries and leaves Jail.', p.name, formatMoney(fine)), 'jail', p.id);
       await movePlayerForward(state, p, total, hooks);
       await resolveLanding(state, rng, { diceTotal: total, hooks: hooks });
       finalizeLanding(state);
@@ -483,7 +518,7 @@
     if (isDouble) {
       state.doublesCount += 1;
       if (state.doublesCount >= 3) {
-        addLog(state, p.name + ' rolled a third double in a row — straight to Jail!', 'jail', p.id);
+        addLog(state, L('{0} rolled a third double in a row — straight to Jail!', p.name), 'jail', p.id);
         goToJail(state, p);
         return { ok: true, dice: [d1, d2], total: total, double: true, moved: false, tripleJail: true };
       }
@@ -493,7 +528,7 @@
       state.turn.doubles = false;
     }
 
-    addLog(state, p.name + ' rolled ' + d1 + ' + ' + d2 + ' = ' + total + (isDouble ? ' (doubles!)' : ''), 'roll', p.id);
+    addLog(state, isDouble ? L('{0} rolled {1} + {2} = {3} (doubles!)', p.name, d1, d2, total) : L('{0} rolled {1} + {2} = {3}', p.name, d1, d2, total), 'roll', p.id);
     await movePlayerForward(state, p, total, hooks);
     await resolveLanding(state, rng, { diceTotal: total, hooks: hooks });
     finalizeLanding(state);
@@ -516,14 +551,14 @@
   }
 
   async function applyPendingCard(state, rng, hooks) {
-    if (!state.pendingCard) return { ok: false, error: 'No card to resolve.' };
+    if (!state.pendingCard) return { ok: false, error: L('No card to resolve.') };
     const pending = state.pendingCard;
     const card = D.getCard(pending.cardId);
-    if (!card) { state.pendingCard = null; finalizeLanding(state); return { ok: false, error: 'Unknown card.' }; }
+    if (!card) { state.pendingCard = null; finalizeLanding(state); return { ok: false, error: L('Unknown card.') }; }
     state.pendingCard = null;
     const p = currentPlayer(state);
     const eff = card.effect;
-    addLog(state, p.name + ' — ' + card.title + ': ' + card.text, 'card', p.id);
+    addLog(state, L('{0} — {1}: {2}', p.name, card.title, card.text), 'card', p.id);
 
     if (eff.type === 'advanceTo') {
       const steps = stepsForward(p.pos, eff.space);
@@ -534,34 +569,34 @@
       await resolveLanding(state, rng, { diceTotal: state.lastRollTotal, hooks: hooks });
     } else if (eff.type === 'gotoJail') {
       goToJail(state, p);
-      addLog(state, p.name + ' is sent directly to Jail.', 'jail', p.id);
+      addLog(state, L('{0} is sent directly to Jail.', p.name), 'jail', p.id);
     } else if (eff.type === 'collect') {
       p.cash += eff.amount;
-      addLog(state, p.name + ' collected ' + formatMoney(eff.amount) + '.', 'money', p.id);
+      addLog(state, L('{0} collected {1}.', p.name, formatMoney(eff.amount)), 'money', p.id);
     } else if (eff.type === 'pay') {
       const paid = charge(state, p.id, eff.amount, { reason: card.title });
-      if (paid) addLog(state, p.name + ' paid ' + formatMoney(eff.amount) + '.', 'fee', p.id);
+      if (paid) addLog(state, L('{0} paid {1}.', p.name, formatMoney(eff.amount)), 'fee', p.id);
     } else if (eff.type === 'repair') {
       const b = countBuildings(state, p.id);
       const cost = b.houses * eff.perHouse + b.hotels * eff.perHotel;
       if (cost <= 0) {
-        addLog(state, p.name + ' has no houses to repair — nothing to pay.', 'info', p.id);
+        addLog(state, L('{0} has no houses to repair — nothing to pay.', p.name), 'info', p.id);
       } else {
         const paid = charge(state, p.id, cost, { reason: card.title });
-        if (paid) addLog(state, p.name + ' paid ' + formatMoney(cost) + ' for repairs (' + b.houses + ' houses, ' + b.hotels + ' hotels).', 'fee', p.id);
+        if (paid) addLog(state, L('{0} paid {1} for repairs ({2} houses, {3} hotels).', p.name, formatMoney(cost), b.houses, b.hotels), 'fee', p.id);
       }
     } else if (eff.type === 'collectBuildings') {
       const b = countBuildings(state, p.id);
       const gain = b.houses * eff.perHouse + b.hotels * eff.perHotel;
       if (gain <= 0) {
-        addLog(state, p.name + ' has no buildings yet — no dividend this time.', 'info', p.id);
+        addLog(state, L('{0} has no buildings yet — no dividend this time.', p.name), 'info', p.id);
       } else {
         p.cash += gain;
-        addLog(state, p.name + ' collected ' + formatMoney(gain) + ' in property dividends.', 'money', p.id);
+        addLog(state, L('{0} collected {1} in property dividends.', p.name, formatMoney(gain)), 'money', p.id);
       }
     } else if (eff.type === 'getOutFree') {
       p.jailCards += 1;
-      addLog(state, p.name + ' keeps a Get Out of Jail Free card.', 'card', p.id);
+      addLog(state, L('{0} keeps a Get Out of Jail Free card.', p.name), 'card', p.id);
     }
 
     if (state.phase !== 'gameover' && state.phase !== 'debt') finalizeLanding(state);
@@ -573,52 +608,52 @@
   /* ------------------------------------------------------------------ */
 
   function buyProperty(state) {
-    if (state.phase !== 'buy' || !state.pendingBuy) return { ok: false, error: 'Nothing to buy right now.' };
+    if (state.phase !== 'buy' || !state.pendingBuy) return { ok: false, error: L('Nothing to buy right now.') };
     const p = currentPlayer(state);
     const space = D.getSpace(state.pendingBuy.spaceId);
     const price = space.price;
-    if (p.cash < price) return { ok: false, error: 'Not enough cash to buy ' + space.name + '.' };
-    if (state.owned[space.id]) return { ok: false, error: space.name + ' already has an owner.' };
+    if (p.cash < price) return { ok: false, error: L('Not enough cash to buy {0}.', space.name) };
+    if (state.owned[space.id]) return { ok: false, error: L('{0} already has an owner.', space.name) };
     p.cash -= price;
     state.owned[space.id] = { owner: p.id, houses: 0, mortgaged: false };
     state.pendingBuy = null;
-    addLog(state, p.name + ' bought ' + space.name + ' for ' + formatMoney(price) + '.', 'buy', p.id);
+    addLog(state, L('{0} bought {1} for {2}.', p.name, space.name, formatMoney(price)), 'buy', p.id);
     finalizeLanding(state);
     return { ok: true };
   }
 
   function passBuy(state) {
-    if (state.phase !== 'buy' || !state.pendingBuy) return { ok: false, error: 'Nothing to pass on right now.' };
+    if (state.phase !== 'buy' || !state.pendingBuy) return { ok: false, error: L('Nothing to pass on right now.') };
     const space = D.getSpace(state.pendingBuy.spaceId);
     const p = currentPlayer(state);
     state.pendingBuy = null;
-    addLog(state, p.name + ' passed on ' + space.name + '.', 'pass', p.id);
+    addLog(state, L('{0} passed on {1}.', p.name, space.name), 'pass', p.id);
     finalizeLanding(state);
     return { ok: true };
   }
 
   function payJailFine(state) {
-    if (state.phase !== 'roll' || isBusy(state) || state.pendingBuy) return { ok: false, error: 'You cannot pay the fine right now.' };
+    if (state.phase !== 'roll' || isBusy(state) || state.pendingBuy) return { ok: false, error: L('You cannot pay the fine right now.') };
     const p = currentPlayer(state);
-    if (!p.inJail) return { ok: false, error: 'You are not in Jail.' };
+    if (!p.inJail) return { ok: false, error: L('You are not in Jail.') };
     const fine = state.settings.jailFine;
-    if (p.cash < fine) return { ok: false, error: 'Not enough cash. Mortgage a property or try rolling doubles.' };
+    if (p.cash < fine) return { ok: false, error: L('Not enough cash. Mortgage a property or try rolling doubles.') };
     p.cash -= fine;
     p.inJail = false;
     p.jailTurns = 0;
-    addLog(state, p.name + ' paid ' + formatMoney(fine) + ' to leave Jail.', 'jail', p.id);
+    addLog(state, L('{0} paid {1} to leave Jail.', p.name, formatMoney(fine)), 'jail', p.id);
     return { ok: true };
   }
 
   function useJailCard(state) {
-    if (state.phase !== 'roll' || isBusy(state) || state.pendingBuy) return { ok: false, error: 'You cannot use a Get Out of Jail Free card right now.' };
+    if (state.phase !== 'roll' || isBusy(state) || state.pendingBuy) return { ok: false, error: L('You cannot use a Get Out of Jail Free card right now.') };
     const p = currentPlayer(state);
-    if (!p.inJail) return { ok: false, error: 'You are not in Jail.' };
-    if (p.jailCards <= 0) return { ok: false, error: 'You do not have a Get Out of Jail Free card.' };
+    if (!p.inJail) return { ok: false, error: L('You are not in Jail.') };
+    if (p.jailCards <= 0) return { ok: false, error: L('You do not have a Get Out of Jail Free card.') };
     p.jailCards -= 1;
     p.inJail = false;
     p.jailTurns = 0;
-    addLog(state, p.name + ' used a Get Out of Jail Free card.', 'jail', p.id);
+    addLog(state, L('{0} used a Get Out of Jail Free card.', p.name), 'jail', p.id);
     return { ok: true };
   }
 
@@ -659,7 +694,7 @@
       finishedAt: Date.now()
     };
     const names = winnerIds.map(function (id) { return state.players[id].name; }).join(' & ');
-    addLog(state, 'Game over — ' + names + ' wins with ' + formatMoney(top) + ' net worth!', 'win', winnerIds[0]);
+    addLog(state, L('Game over — {0} wins with {1} net worth!', names, formatMoney(top)), 'win', winnerIds[0]);
   }
 
   function advanceTurn(state) {
@@ -690,12 +725,12 @@
     state.pendingTrade = null;
     state.lastLanded = null;
     const p = currentPlayer(state);
-    addLog(state, 'Round ' + state.round + ' — ' + p.name + "'s turn.", 'turn', p.id);
+    addLog(state, L('Round {0} — {1}’s turn.', state.round, p.name), 'turn', p.id);
   }
 
   function endTurn(state) {
-    if (state.phase !== 'action') return { ok: false, error: 'Resolve the current prompt before ending your turn.' };
-    if (isBusy(state)) return { ok: false, error: 'Resolve the current card, debt, or trade first.' };
+    if (state.phase !== 'action') return { ok: false, error: L('Resolve the current prompt before ending your turn.') };
+    if (isBusy(state)) return { ok: false, error: L('Resolve the current card, debt, or trade first.') };
     const p = currentPlayer(state);
     if (p.inJail && p.jailTurns === 0) {
       // Player was sent to Jail this turn (or chose to stay) — nothing else to do.
@@ -709,17 +744,17 @@
   /* ------------------------------------------------------------------ */
 
   async function payDebt(state, rng, hooks) {
-    if (state.phase !== 'debt' || !state.pendingDebt) return { ok: false, error: 'No debt to pay.' };
+    if (state.phase !== 'debt' || !state.pendingDebt) return { ok: false, error: L('No debt to pay.') };
     const debt = state.pendingDebt;
     const p = currentPlayer(state);
-    if (p.cash < debt.amount) return { ok: false, error: 'You still need ' + formatMoney(debt.amount - p.cash) + ' more.' };
+    if (p.cash < debt.amount) return { ok: false, error: L('You still need {0} more.', formatMoney(debt.amount - p.cash)) };
     p.cash -= debt.amount;
     if (debt.creditorId != null) {
       const creditor = getPlayer(state, debt.creditorId);
       if (creditor) creditor.cash += debt.amount;
     }
     state.pendingDebt = null;
-    addLog(state, p.name + ' paid ' + formatMoney(debt.amount) + ' (' + debt.reason + ').', 'money', p.id);
+    addLog(state, L('{0} paid {1} ({2}).', p.name, formatMoney(debt.amount), debt.reason), 'money', p.id);
 
     if (debt.after && debt.after.type === 'jailMove') {
       p.inJail = false;
@@ -728,7 +763,7 @@
       state.doublesCount = 0;
       state.phase = 'roll'; // neutral phase while the release move + landing resolve
 
-      addLog(state, p.name + ' is released from Jail and moves ' + debt.after.steps + ' spaces.', 'jail', p.id);
+      addLog(state, L('{0} is released from Jail and moves {1} spaces.', p.name, debt.after.steps), 'jail', p.id);
       await movePlayerForward(state, p, debt.after.steps, hooks);
       await resolveLanding(state, rng, { diceTotal: state.lastRollTotal || debt.after.steps, hooks: hooks });
       finalizeLanding(state);
@@ -739,7 +774,7 @@
   }
 
   function declareBankruptcy(state) {
-    if (state.phase !== 'debt' || !state.pendingDebt) return { ok: false, error: 'No debt to settle.' };
+    if (state.phase !== 'debt' || !state.pendingDebt) return { ok: false, error: L('No debt to settle.') };
     const p = currentPlayer(state);
     const debt = state.pendingDebt;
     const creditor = debt.creditorId != null ? getPlayer(state, debt.creditorId) : null;
@@ -755,7 +790,7 @@
       }
     });
     p.cash += saleTotal;
-    if (saleTotal > 0) addLog(state, p.name + "'s buildings were auctioned for " + formatMoney(saleTotal) + '.', 'money', p.id);
+    if (saleTotal > 0) addLog(state, L('{0}’s buildings were auctioned for {1}.', p.name, formatMoney(saleTotal)), 'money', p.id);
 
     state.pendingDebt = null;
     state.pendingBuy = null;
@@ -770,12 +805,12 @@
       p.jailCards = 0;
       const props = ownedBy(state, p.id);
       props.forEach(function (id) { state.owned[id].owner = creditor.id; });
-      addLog(state, p.name + ' went bankrupt. ' + creditor.name + ' receives ' + formatMoney(transferredCash) + ' and ' + props.length + ' propert' + (props.length === 1 ? 'y' : 'ies') + '.', 'bankrupt', p.id);
+      addLog(state, L('{0} went bankrupt. {1} receives {2} and {3}.', p.name, creditor.name, formatMoney(transferredCash), L(props.length === 1 ? '{0} property' : '{0} properties', props.length)), 'bankrupt', p.id);
     } else {
       ownedBy(state, p.id).forEach(function (id) { delete state.owned[id]; });
       p.cash = 0;
       p.jailCards = 0;
-      addLog(state, p.name + ' went bankrupt. Their properties return to the bank.', 'bankrupt', p.id);
+      addLog(state, L('{0} went bankrupt. Their properties return to the bank.', p.name), 'bankrupt', p.id);
     }
 
     p.bankrupt = true;
@@ -796,18 +831,18 @@
   /* ------------------------------------------------------------------ */
 
   function guardAssetAction(state, spaceId, phases) {
-    if (!state || state.phase === 'gameover') return { ok: false, error: 'The game is over.' };
-    if (state.pendingCard || state.pendingTrade) return { ok: false, error: 'Resolve the card or trade offer first.' };
+    if (!state || state.phase === 'gameover') return { ok: false, error: L('The game is over.') };
+    if (state.pendingCard || state.pendingTrade) return { ok: false, error: L('Resolve the card or trade offer first.') };
     if (Array.isArray(phases) && phases.indexOf(state.phase) === -1) {
-      if (state.phase === 'buy') return { ok: false, error: 'Buy or pass on this property first.' };
-      if (state.phase === 'debt') return { ok: false, error: 'You can only sell houses or mortgage property while settling a debt.' };
-      return { ok: false, error: 'You cannot do that right now.' };
+      if (state.phase === 'buy') return { ok: false, error: L('Buy or pass on this property first.') };
+      if (state.phase === 'debt') return { ok: false, error: L('You can only sell houses or mortgage property while settling a debt.') };
+      return { ok: false, error: L('You cannot do that right now.') };
     }
     const p = currentPlayer(state);
-    if (!p || p.bankrupt) return { ok: false, error: 'No active player.' };
+    if (!p || p.bankrupt) return { ok: false, error: L('No active player.') };
     const own = state.owned[spaceId];
-    if (!own) return { ok: false, error: 'That property is unowned.' };
-    if (own.owner !== p.id) return { ok: false, error: 'You can only manage your own properties.' };
+    if (!own) return { ok: false, error: L('That property is unowned.') };
+    if (own.owner !== p.id) return { ok: false, error: L('You can only manage your own properties.') };
     return { ok: true, p: p, own: own, space: D.getSpace(Number(spaceId)) };
   }
 
@@ -815,12 +850,12 @@
     const g = guardAssetAction(state, Number(spaceId), ['roll', 'action']);
     if (!g.ok) return g;
     const bs = getBuildState(state, Number(spaceId));
-    if (!bs.canBuild) return { ok: false, error: bs.buildReason || 'You cannot build here.' };
-    if (g.p.cash < bs.buildCost) return { ok: false, error: 'Not enough cash to build (need ' + formatMoney(bs.buildCost) + ').' };
+    if (!bs.canBuild) return { ok: false, error: bs.buildReason || L('You cannot build here.') };
+    if (g.p.cash < bs.buildCost) return { ok: false, error: L('Not enough cash to build (need {0}).', formatMoney(bs.buildCost)) };
     g.p.cash -= bs.buildCost;
     g.own.houses += 1;
-    if (g.own.houses === 5) addLog(state, g.p.name + ' upgraded ' + g.space.name + ' to a Hotel for ' + formatMoney(bs.buildCost) + '.', 'build', g.p.id);
-    else addLog(state, g.p.name + ' built house ' + g.own.houses + ' on ' + g.space.name + ' for ' + formatMoney(bs.buildCost) + '.', 'build', g.p.id);
+    if (g.own.houses === 5) addLog(state, L('{0} upgraded {1} to a Hotel for {2}.', g.p.name, g.space.name, formatMoney(bs.buildCost)), 'build', g.p.id);
+    else addLog(state, L('{0} built house {1} on {2} for {3}.', g.p.name, g.own.houses, g.space.name, formatMoney(bs.buildCost)), 'build', g.p.id);
     return { ok: true, houses: g.own.houses };
   }
 
@@ -828,10 +863,10 @@
     const g = guardAssetAction(state, Number(spaceId), ['roll', 'action', 'debt']);
     if (!g.ok) return g;
     const bs = getBuildState(state, Number(spaceId));
-    if (!bs.canSell) return { ok: false, error: bs.sellReason || 'You cannot sell a house here.' };
+    if (!bs.canSell) return { ok: false, error: bs.sellReason || L('You cannot sell a house here.') };
     g.own.houses -= 1;
     g.p.cash += bs.sellValue;
-    addLog(state, g.p.name + ' sold a house on ' + g.space.name + ' for ' + formatMoney(bs.sellValue) + '.', 'build', g.p.id);
+    addLog(state, L('{0} sold a house on {1} for {2}.', g.p.name, g.space.name, formatMoney(bs.sellValue)), 'build', g.p.id);
     return { ok: true, houses: g.own.houses };
   }
 
@@ -839,10 +874,10 @@
     const g = guardAssetAction(state, Number(spaceId), ['roll', 'action', 'debt']);
     if (!g.ok) return g;
     const bs = getBuildState(state, Number(spaceId));
-    if (!bs.canMortgage) return { ok: false, error: bs.mortgageReason || 'You cannot mortgage this property.' };
+    if (!bs.canMortgage) return { ok: false, error: bs.mortgageReason || L('You cannot mortgage this property.') };
     g.own.mortgaged = true;
     g.p.cash += g.space.mortgage;
-    addLog(state, g.p.name + ' mortgaged ' + g.space.name + ' for ' + formatMoney(g.space.mortgage) + '.', 'build', g.p.id);
+    addLog(state, L('{0} mortgaged {1} for {2}.', g.p.name, g.space.name, formatMoney(g.space.mortgage)), 'build', g.p.id);
     return { ok: true };
   }
 
@@ -850,11 +885,11 @@
     const g = guardAssetAction(state, Number(spaceId), ['roll', 'action', 'debt']);
     if (!g.ok) return g;
     const bs = getBuildState(state, Number(spaceId));
-    if (!g.own.mortgaged) return { ok: false, error: 'That property is not mortgaged.' };
-    if (g.p.cash < bs.unmortgageCost) return { ok: false, error: 'Need ' + formatMoney(bs.unmortgageCost) + ' to unmortgage ' + g.space.name + '.' };
+    if (!g.own.mortgaged) return { ok: false, error: L('That property is not mortgaged.') };
+    if (g.p.cash < bs.unmortgageCost) return { ok: false, error: L('Need {0} to unmortgage {1}.', formatMoney(bs.unmortgageCost), g.space.name) };
     g.p.cash -= bs.unmortgageCost;
     g.own.mortgaged = false;
-    addLog(state, g.p.name + ' unmortgaged ' + g.space.name + ' for ' + formatMoney(bs.unmortgageCost) + '.', 'build', g.p.id);
+    addLog(state, L('{0} unmortgaged {1} for {2}.', g.p.name, g.space.name, formatMoney(bs.unmortgageCost)), 'build', g.p.id);
     return { ok: true };
   }
 
@@ -873,28 +908,28 @@
   }
 
   function validateTrade(state, trade) {
-    if (!trade) return 'No trade offer.';
+    if (!trade) return L('No trade offer.');
     const from = getPlayer(state, trade.fromId), to = getPlayer(state, trade.toId);
-    if (!from || !to || from.bankrupt || to.bankrupt) return 'Both traders must still be in the game.';
-    if (from.id === to.id) return 'Pick a different trade partner.';
-    if (trade.offerCash < 0 || trade.requestCash < 0) return 'Cash offers cannot be negative.';
-    if (!isFinite(trade.offerCash) || !isFinite(trade.requestCash)) return 'Cash offers must be numbers.';
-    if (trade.offerCash > from.cash) return from.name + ' does not have ' + formatMoney(trade.offerCash) + '.';
-    if (trade.requestCash > to.cash) return to.name + ' does not have ' + formatMoney(trade.requestCash) + '.';
-    if (trade.offerJail < 0 || trade.offerJail > from.jailCards) return from.name + ' does not have that many Get Out of Jail Free cards.';
-    if (trade.requestJail < 0 || trade.requestJail > to.jailCards) return to.name + ' does not have that many Get Out of Jail Free cards.';
+    if (!from || !to || from.bankrupt || to.bankrupt) return L('Both traders must still be in the game.');
+    if (from.id === to.id) return L('Pick a different trade partner.');
+    if (trade.offerCash < 0 || trade.requestCash < 0) return L('Cash offers cannot be negative.');
+    if (!isFinite(trade.offerCash) || !isFinite(trade.requestCash)) return L('Cash offers must be numbers.');
+    if (trade.offerCash > from.cash) return L('{0} does not have {1}.', from.name, formatMoney(trade.offerCash));
+    if (trade.requestCash > to.cash) return L('{0} does not have {1}.', to.name, formatMoney(trade.requestCash));
+    if (trade.offerJail < 0 || trade.offerJail > from.jailCards) return L('{0} does not have that many Get Out of Jail Free cards.', from.name);
+    if (trade.requestJail < 0 || trade.requestJail > to.jailCards) return L('{0} does not have that many Get Out of Jail Free cards.', to.name);
     for (let i = 0; i < trade.offerProps.length; i++) {
       const own = state.owned[trade.offerProps[i]];
-      if (!own || own.owner !== from.id) return 'A property offered by ' + from.name + ' is no longer theirs.';
-      if (own.houses > 0) return 'Sell houses on ' + D.getSpace(trade.offerProps[i]).name + ' before trading it.';
+      if (!own || own.owner !== from.id) return L('A property offered by {0} is no longer theirs.', from.name);
+      if (own.houses > 0) return L('Sell houses on {0} before trading it.', D.getSpace(trade.offerProps[i]).name);
     }
     for (let j = 0; j < trade.requestProps.length; j++) {
       const own2 = state.owned[trade.requestProps[j]];
-      if (!own2 || own2.owner !== to.id) return 'A property requested from ' + to.name + ' is no longer theirs.';
-      if (own2.houses > 0) return 'Sell houses on ' + D.getSpace(trade.requestProps[j]).name + ' before trading it.';
+      if (!own2 || own2.owner !== to.id) return L('A property requested from {0} is no longer theirs.', to.name);
+      if (own2.houses > 0) return L('Sell houses on {0} before trading it.', D.getSpace(trade.requestProps[j]).name);
     }
     const totalItems = trade.offerProps.length + trade.requestProps.length + trade.offerCash + trade.requestCash + trade.offerJail + trade.requestJail;
-    if (totalItems <= 0) return 'Add at least one property, card, or cash amount to the offer.';
+    if (totalItems <= 0) return L('Add at least one property, card, or cash amount to the offer.');
     return null;
   }
 
@@ -902,20 +937,20 @@
     const parts = [];
     if (props.length) parts.push(props.map(function (id) { return D.getSpace(id).name; }).join(', '));
     if (cash > 0) parts.push(formatMoney(cash));
-    if (jail > 0) parts.push(jail + ' Get Out of Jail Free card' + (jail > 1 ? 's' : ''));
-    return parts.length ? parts.join(' + ') : 'nothing';
+    if (jail > 0) parts.push(L(jail > 1 ? '{0} Get Out of Jail Free cards' : 'Get Out of Jail Free card', jail));
+    return parts.length ? parts.join(' + ') : L('nothing');
   }
 
   function describeTrade(state, trade) {
     const from = getPlayer(state, trade.fromId), to = getPlayer(state, trade.toId);
-    if (!from || !to) return 'Trade';
-    return from.name + ' gives ' + tradeSideText(trade.offerProps, trade.offerCash, trade.offerJail) +
-      ' to ' + to.name + ' for ' + tradeSideText(trade.requestProps, trade.requestCash, trade.requestJail) + '.';
+    if (!from || !to) return L('Trade');
+    return L('{0} gives {1} to {2} for {3}.', from.name, tradeSideText(trade.offerProps, trade.offerCash, trade.offerJail),
+      to.name, tradeSideText(trade.requestProps, trade.requestCash, trade.requestJail));
   }
 
   function proposeTrade(state, raw) {
-    if (state.phase !== 'roll' && state.phase !== 'action') return { ok: false, error: 'Trades can only be proposed before rolling or after a landing is resolved.' };
-    if (isBusy(state) || state.pendingBuy) return { ok: false, error: 'Finish the current prompt before proposing a trade.' };
+    if (state.phase !== 'roll' && state.phase !== 'action') return { ok: false, error: L('Trades can only be proposed before rolling or after a landing is resolved.') };
+    if (isBusy(state) || state.pendingBuy) return { ok: false, error: L('Finish the current prompt before proposing a trade.') };
     const from = currentPlayer(state);
     const trade = {
       fromId: from.id,
@@ -935,14 +970,14 @@
     }
     const err = validateTrade(state, trade);
     if (err) return { ok: false, error: err };
-    if (trade.toId === from.id) return { ok: false, error: 'Pick a different trade partner.' };
+    if (trade.toId === from.id) return { ok: false, error: L('Pick a different trade partner.') };
     state.pendingTrade = trade;
-    addLog(state, from.name + ' sent a trade offer to ' + getPlayer(state, trade.toId).name + '.', 'trade', from.id);
+    addLog(state, L('{0} sent a trade offer to {1}.', from.name, getPlayer(state, trade.toId).name), 'trade', from.id);
     return { ok: true };
   }
 
   function acceptTrade(state) {
-    if (!state.pendingTrade) return { ok: false, error: 'No trade offer to accept.' };
+    if (!state.pendingTrade) return { ok: false, error: L('No trade offer to accept.') };
     const trade = state.pendingTrade;
     const err = validateTrade(state, trade);
     if (err) { state.pendingTrade = null; return { ok: false, error: err }; }
@@ -955,16 +990,16 @@
     trade.requestProps.forEach(function (id) { state.owned[id].owner = from.id; });
     const text = describeTrade(state, trade);
     state.pendingTrade = null;
-    addLog(state, 'Trade accepted — ' + text, 'trade', from.id);
+    addLog(state, L('Trade accepted — {0}', text), 'trade', from.id);
     return { ok: true, summary: text };
   }
 
   function rejectTrade(state) {
-    if (!state.pendingTrade) return { ok: false, error: 'No trade offer to decline.' };
+    if (!state.pendingTrade) return { ok: false, error: L('No trade offer to decline.') };
     const trade = state.pendingTrade;
     const from = getPlayer(state, trade.fromId), to = getPlayer(state, trade.toId);
     state.pendingTrade = null;
-    addLog(state, to.name + ' declined ' + from.name + "'s trade offer.", 'trade', to.id);
+    addLog(state, L('{0} declined {1}’s trade offer.', to.name, from.name), 'trade', to.id);
     return { ok: true };
   }
 
@@ -1000,6 +1035,8 @@
 
   const api = {
     SAVE_VERSION: SAVE_VERSION,
+    setTranslator: setTranslator,
+    localizeState: localizeState,
     formatMoney: formatMoney,
     shuffle: shuffle,
     stepsForward: stepsForward,

@@ -1,6 +1,6 @@
 /* Monopoly service worker — cache-first so the game launches instantly offline.
    Bump CACHE_VERSION whenever any asset changes. */
-const CACHE_VERSION = 'monopoly-v1.0.0';
+const CACHE_VERSION = 'monopoly-v1.1.1';
 
 const ASSETS = [
   './',
@@ -14,7 +14,12 @@ const ASSETS = [
   './css/modals.css',
   './css/modals-extra.css',
   './css/responsive.css',
+  './css/lang.css',
+  './css/rtl.css',
   './js/data.js',
+  './js/i18n.js',
+  './js/locale-fr.js',
+  './js/locale-ar.js',
   './js/engine.js',
   './js/fx.js',
   './js/app.js',

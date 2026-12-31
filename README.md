@@ -1,6 +1,6 @@
 # 🎩 Monopoly — Classic Offline Property Trading Game
 
-A classic Monopoly-style real-estate board game for **2–12 friends sharing one phone or PC**. Pass the device around, buy the streets of Atlantic City, build houses and hotels, strike deals, and bankrupt your rivals — **no internet, no accounts, no server needed at runtime**.
+A classic Monopoly-style real-estate board game for **2–12 friends sharing one phone or PC**. Pass the device around, buy the streets of Atlantic City, build houses and hotels, strike deals, and bankrupt your rivals — **no internet, no accounts, no server needed at runtime**. Fully playable in **English, Français and العربية** (with right-to-left layout).
 
 ---
 
@@ -37,6 +37,7 @@ When served over `http://localhost` or `https://`, Chrome/Edge show an **Install
 - **Pass & play tools**: tap any tile for its title deed, rent table and owner; Manage assets panel; trade builder with live summary and partner accept/decline screen; activity log; turn prompts; sounds (toggleable); keyboard-friendly modals.
 - **Autosave**: saved to `localStorage` after every settled move. Close the tab, come back, tap **Continue game**.
 - **Responsive**: 3-column desktop layout, a tidy crew grid on tablets, and a phone layout with a horizontal player strip above the board.
+- **Three languages — English, Français, العربية**: switch anytime with the **EN / FR / AR** pills in the main menu, the setup header or the pause menu. On first launch the game follows your device language (French/Arabic if supported, English otherwise) and remembers your choice. Everything is translated: menus, setup, board tiles and tooltips, title deeds, Chance & Community Chest cards, the full rules, modes, activity log, debt/auction/trade dialogs and result screens. Arabic switches the whole interface to **right-to-left** (the board itself stays clockwise and in LTR order so movement stays intuitive).
 - **Zero runtime dependencies**: vanilla HTML/CSS/JS, self-hosted fonts (Space Grotesk + Playfair Display), procedurally drawn ambient bokeh, WebAudio sound effects, generated PNG icons.
 
 ---
@@ -90,21 +91,34 @@ css/
   modals.css                Chance/Chest cards, debt, manage assets, trade builder/offer
   modals-extra.css          Title-deed details, rules, pause menu, confirm, results
   responsive.css            Tablet / phone / reduced-motion layouts
+  lang.css                  Language pills, French/Arabic tile & phone typography
+  rtl.css                   Right-to-left mirroring for Arabic
 js/
   data.js                   Board, cards, groups, tokens, modes, helpers (MonopolyData)
+  i18n.js                   Tiny i18n core: locale registry, data localization, persistence (MonopolyI18n)
+  locale-fr.js              French UI strings + board/card/mode data pack
+  locale-ar.js              Arabic UI strings + board/card/mode data pack
   engine.js                 Rules engine, async roll/card/debt flow, save/load (MonopolyEngine)
   fx.js                     Ambient bokeh canvas + WebAudio synth (MonopolyFX)
   app.js                    Screens, rendering, modals, actions, animations, autosave
 assets/fonts/               Space Grotesk + Playfair Display (woff2, self-hosted)
 icons/                      SVG + generated PNG icons (192, 512, 180, 32)
 tools/make-icons.ps1        Regenerates PNG icons with System.Drawing
-tests/engine.test.js        24 engine tests (node --test tests/engine.test.js)
+tests/engine.test.js        25 engine tests (node --test tests/engine.test.js)
 ```
+
+### Languages
+
+- The game ships **English** (source strings), **French** and **Arabic**. `js/i18n.js` keeps a registry of locale packs; `js/locale-fr.js` and `js/locale-ar.js` register themselves with `I18n.register(code, { ui, data })`.
+- `data` localizes board space names, descriptions, card backs, all 32 cards, groups, tokens and mode names **in place** on the shared `MonopolyData`, so every existing screen picks up the chosen language automatically.
+- The rules engine takes a translator hook (`MonopolyEngine.setTranslator`), so log lines, error messages and pending debt reasons follow the language too. Switch language in the middle of a rent/tax debt and the dialog re-localizes itself (`E.localizeState`).
+- `document.documentElement` gets `lang` and `dir="rtl"` for Arabic; `css/rtl.css` mirrors the layout while the board keeps its clockwise LTR geometry. Arabic typography tweaks (no letter-spacing, Arabic-friendly font stack) live in `css/lang.css`.
+- To add a language: copy a locale file, translate the `ui` dictionary (every key used in `data-i18n*` attributes, `T(...)` in `app.js` and `L(...)` in `engine.js`) and the `data` pack, register a new code in `LANGS` in `js/i18n.js`, add the button with `data-action="lang-set" data-lang="xx"` and a `<script>` tag in `index.html` + `sw.js`.
 
 ### Development
 
 ```bash
-# run the rules-engine tests (24 tests)
+# run the rules-engine tests (25 tests)
 node --test tests/engine.test.js
 
 # rebuild the single-file portable version after changing css/js/index.html
@@ -123,8 +137,9 @@ The engine (`js/engine.js`) and data (`js/data.js`) are plain classic scripts th
 
 - `monopoly.save.v2` — the active game (JSON with version check; invalid or older saves are ignored and cleared).
 - `monopoly.settings.v1` — sound preference and last chosen format.
+- `monopoly.lang.v1` — chosen interface language (`en`, `fr` or `ar`).
 
-Saves live only in the browser on that device. Clearing site data removes them.
+Language choice is stored on the device; without it the game auto-detects French or Arabic from `navigator.language` and falls back to English. Saves live only in the browser on that device. Clearing site data removes them.
 
 ---
 

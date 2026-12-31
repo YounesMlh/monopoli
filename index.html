@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071a12">
   <meta name="color-scheme" content="dark">
-  <title>Monopoly — Offline Property Trading Game</title>
-  <meta name="description" content="Monopoly is a classic property trading board game for 2–12 friends on one phone or PC. Buy streets, build houses and hotels, make deals. Works fully offline, autosaves, and installs as an app.">
+  <title data-i18n="Monopoly — Offline Property Trading Game">Monopoly — Offline Property Trading Game</title>
+  <meta name="description" content="Monopoly is a classic property trading board game for 2–12 friends on one phone or PC. Buy streets, build houses and hotels, make deals. Works fully offline, autosaves, and installs as an app." data-i18n-content="Monopoly is a classic property trading board game for 2–12 friends on one phone or PC. Buy streets, build houses and hotels, make deals. Works fully offline, autosaves, and installs as an app.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="css/modals.css">
   <link rel="stylesheet" href="css/modals-extra.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/lang.css">
+  <link rel="stylesheet" href="css/rtl.css">
 </head>
 <body data-screen="menu">
   <canvas id="starfield" aria-hidden="true"></canvas>
@@ -30,15 +32,20 @@
 
   <div id="app">
     <!-- ============================== MAIN MENU ============================== -->
-    <section id="screen-menu" class="screen menu-screen" aria-label="Main menu">
+    <section id="screen-menu" class="screen menu-screen" aria-label="Main menu" data-i18n-aria-label="Main menu">
       <header class="menu-top">
         <div class="brand-mini">
           <span class="brand-mark" aria-hidden="true">$</span>
           <span class="brand-word">MONOPOLY</span>
         </div>
         <div class="menu-top-actions">
-          <button class="chip-btn" type="button" data-action="install-app" id="btn-install" hidden>⬇ Install app</button>
-          <button class="chip-btn" type="button" data-action="toggle-sound" aria-pressed="true" title="Toggle sound">
+          <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="Language">
+            <button type="button" class="lang-btn" data-action="lang-set" data-lang="en" lang="en" title="English" aria-label="English" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-action="lang-set" data-lang="fr" lang="fr" title="Français" aria-label="Français" aria-pressed="false">FR</button>
+            <button type="button" class="lang-btn" data-action="lang-set" data-lang="ar" lang="ar" title="العربية" aria-label="العربية" aria-pressed="false">AR</button>
+          </div>
+          <button class="chip-btn" type="button" data-action="install-app" id="btn-install" hidden data-i18n="⬇ Install app">⬇ Install app</button>
+          <button class="chip-btn" type="button" data-action="toggle-sound" aria-pressed="true" title="Toggle sound" data-i18n-title="Toggle sound">
             <span class="sound-on-label">🔊 Sound on</span>
           </button>
         </div>
@@ -46,30 +53,30 @@
 
       <main class="menu-hero">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> OFFLINE PROPERTY TRADING GAME</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="OFFLINE PROPERTY TRADING GAME">OFFLINE PROPERTY TRADING GAME</span></div>
           <h1 class="hero-title" aria-label="Monopoly">
             <span class="title-mono">MONO</span><span class="title-poly">POLY</span>
           </h1>
-          <p class="hero-lead">Buy the streets. Build the hotels.<br><span>Own the board.</span></p>
-          <p class="hero-sub">One device. 2–12 friends. Zero internet required. Pass the phone around, strike deals, and outsmart your rivals.</p>
+          <p class="hero-lead" data-i18n-html="Buy the streets. Build the hotels.<br><span>Own the board.</span>">Buy the streets. Build the hotels.<br><span>Own the board.</span></p>
+          <p class="hero-sub" data-i18n="One device. 2–12 friends. Zero internet required. Pass the phone around, strike deals, and outsmart your rivals.">One device. 2–12 friends. Zero internet required. Pass the phone around, strike deals, and outsmart your rivals.</p>
 
           <div class="hero-ctas">
             <button class="btn btn-primary btn-xl" type="button" data-action="menu-continue" id="btn-continue" hidden>
-              <span class="btn-main">Continue game <span aria-hidden="true">→</span></span>
+              <span class="btn-main" data-i18n-html="Continue game <span aria-hidden=&quot;true&quot;>→</span>">Continue game <span aria-hidden="true">→</span></span>
               <span class="btn-sub" id="continue-meta"></span>
             </button>
             <button class="btn btn-primary btn-xl" type="button" data-action="menu-new" id="btn-new">
-              <span class="btn-main">Start a new game <span aria-hidden="true">→</span></span>
-              <span class="btn-sub">2–12 players · pass &amp; play</span>
+              <span class="btn-main" data-i18n-html="Start a new game <span aria-hidden=&quot;true&quot;>→</span>">Start a new game <span aria-hidden="true">→</span></span>
+              <span class="btn-sub" data-i18n="2–12 players · pass &amp; play">2–12 players · pass &amp; play</span>
             </button>
-            <button class="btn btn-ghost btn-lg" type="button" data-action="open-rules">How to play</button>
+            <button class="btn btn-ghost btn-lg" type="button" data-action="open-rules" data-i18n="How to play">How to play</button>
           </div>
 
-          <ul class="feature-chips" aria-label="Game features">
-            <li><span aria-hidden="true">📶</span> Works offline</li>
-            <li><span aria-hidden="true">👥</span> 2–12 players</li>
-            <li><span aria-hidden="true">📱</span> Phone + PC</li>
-            <li><span aria-hidden="true">💾</span> Autosaves</li>
+          <ul class="feature-chips" aria-label="Game features" data-i18n-aria-label="Game features">
+            <li><span aria-hidden="true">📶</span> <span data-i18n="Works offline">Works offline</span></li>
+            <li><span aria-hidden="true">👥</span> <span data-i18n="2–12 players">2–12 players</span></li>
+            <li><span aria-hidden="true">📱</span> <span data-i18n="Phone + PC">Phone + PC</span></li>
+            <li><span aria-hidden="true">💾</span> <span data-i18n="Autosaves">Autosaves</span></li>
           </ul>
         </div>
 
@@ -78,7 +85,7 @@
             <div class="stage-rays"></div>
             <div class="big-coin"><span class="coin-ring"></span><span class="coin-symbol">$</span></div>
             <div class="hotel">
-              <div class="hotel-sign">HOTEL</div>
+              <div class="hotel-sign" data-i18n="HOTEL">HOTEL</div>
               <div class="hotel-roof"></div>
               <div class="hotel-body">
                 <span class="h-window"></span><span class="h-window"></span><span class="h-window"></span><span class="h-window"></span>
@@ -92,16 +99,16 @@
             <div class="float-card float-card-a">
               <span class="fc-band" style="background:#1f5fb4"></span>
               <div class="fc-body">
-                <small>DARK BLUE</small>
-                <strong>Boardwalk</strong>
-                <span>$400 · rent $50</span>
+                <small data-i18n="DARK BLUE">DARK BLUE</small>
+                <strong data-i18n="Boardwalk">Boardwalk</strong>
+                <span data-i18n="$400 · rent $50">$400 · rent $50</span>
               </div>
             </div>
             <div class="float-card float-card-b">
               <span class="fc-coin">$</span>
               <div class="fc-body">
-                <small>PASSED GO</small>
-                <strong>+ $200</strong>
+                <small data-i18n="PASSED GO">PASSED GO</small>
+                <strong data-i18n="+ $200">+ $200</strong>
               </div>
             </div>
             <div class="float-dice"><span class="fd-die">⚄</span><span class="fd-die">⚂</span></div>
@@ -110,33 +117,37 @@
       </main>
 
       <footer class="menu-footer">
-        <span>Made for game night · No accounts · No ads · No Wi-Fi needed</span>
-        <span class="footer-tag">🏙️ Own the streets. Build the hotels.</span>
+        <span data-i18n="Made for game night · No accounts · No ads · No Wi-Fi needed">Made for game night · No accounts · No ads · No Wi-Fi needed</span>
+        <span class="footer-tag" data-i18n="🏙️ Own the streets. Build the hotels.">🏙️ Own the streets. Build the hotels.</span>
       </footer>
     </section>
 
     <!-- ============================== SETUP ============================== -->
-    <section id="screen-setup" class="screen setup-screen" aria-label="Game setup" hidden>
+    <section id="screen-setup" class="screen setup-screen" aria-label="Game setup" data-i18n-aria-label="Game setup" hidden>
       <header class="sub-header">
-        <button class="icon-btn" type="button" data-action="setup-back" aria-label="Back to main menu">←</button>
+        <button class="icon-btn" type="button" data-action="setup-back" aria-label="Back to main menu" data-i18n-aria-label="Back to main menu">←</button>
         <div class="brand-mini">
           <span class="brand-mark" aria-hidden="true">$</span>
           <span class="brand-word">MONOPOLY</span>
         </div>
-        <span class="sub-header-spacer"></span>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="Language">
+          <button type="button" class="lang-btn" data-action="lang-set" data-lang="en" lang="en" title="English" aria-label="English" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-action="lang-set" data-lang="fr" lang="fr" title="Français" aria-label="Français" aria-pressed="false">FR</button>
+          <button type="button" class="lang-btn" data-action="lang-set" data-lang="ar" lang="ar" title="العربية" aria-label="العربية" aria-pressed="false">AR</button>
+        </div>
       </header>
 
       <main class="setup-layout">
         <section class="setup-main">
           <div class="setup-heading">
-            <div class="eyebrow"><span class="eyebrow-dot"></span> NEW GAME</div>
-            <h2>Assemble your players</h2>
-            <p>Add <strong>2 to 12 players</strong>. Everyone shares this device and takes turns — no internet, no accounts.</p>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="NEW GAME">NEW GAME</span></div>
+            <h2 data-i18n="Assemble your players">Assemble your players</h2>
+            <p data-i18n-html="Add <strong>2 to 12 players</strong>. Everyone shares this device and takes turns — no internet, no accounts.">Add <strong>2 to 12 players</strong>. Everyone shares this device and takes turns — no internet, no accounts.</p>
           </div>
 
           <div class="setup-card">
             <div class="setup-card-head">
-              <h3>Players <span class="count-badge" id="player-count-badge">2</span></h3>
+              <h3><span data-i18n="Players">Players</span> <span class="count-badge" id="player-count-badge">2</span></h3>
               <button class="btn btn-secondary btn-sm" type="button" data-action="setup-add" id="btn-add-player">+ Add player</button>
             </div>
             <div id="setup-players" class="setup-players"></div>
@@ -147,24 +158,24 @@
         <aside class="setup-side">
           <div class="setup-card">
             <div class="setup-card-head">
-              <h3>Game format</h3>
-              <span class="muted small">Starting cash: $1,500</span>
+              <h3 data-i18n="Game format">Game format</h3>
+              <span class="muted small" data-i18n="Starting cash: $1,500">Starting cash: $1,500</span>
             </div>
-            <div id="mode-options" class="mode-options" role="radiogroup" aria-label="Game format"></div>
+            <div id="mode-options" class="mode-options" role="radiogroup" aria-label="Game format" data-i18n-aria-label="Game format"></div>
           </div>
 
           <div class="setup-card setup-rules-card">
-            <h3>The 30-second briefing</h3>
+            <h3 data-i18n="The 30-second briefing">The 30-second briefing</h3>
             <ul class="briefing-list">
-              <li><span class="bl-icon">🎲</span><div><strong>Roll &amp; roam</strong><small>Move around 40 real-estate tiles. Doubles let you roll again — three doubles sends you to Jail.</small></div></li>
-              <li><span class="bl-icon">🏠</span><div><strong>Buy &amp; build</strong><small>Buy unowned property. Complete a color group, then build houses and upgrade to a hotel.</small></div></li>
-              <li><span class="bl-icon">🤝</span><div><strong>Trade &amp; scheme</strong><small>Swap property, cash, and Get Out of Jail Free cards with your rivals on your turn.</small></div></li>
-              <li><span class="bl-icon">🏆</span><div><strong>Win your way</strong><small>Quick formats crown the richest tycoon after the final round. Classic plays until one remains.</small></div></li>
+              <li><span class="bl-icon">🎲</span><div><strong data-i18n="Roll &amp; roam">Roll &amp; roam</strong><small data-i18n="Move around 40 real-estate tiles. Doubles let you roll again — three doubles sends you to Jail.">Move around 40 real-estate tiles. Doubles let you roll again — three doubles sends you to Jail.</small></div></li>
+              <li><span class="bl-icon">🏠</span><div><strong data-i18n="Buy &amp; build">Buy &amp; build</strong><small data-i18n="Buy unowned property. Complete a color group, then build houses and upgrade to a hotel.">Buy unowned property. Complete a color group, then build houses and upgrade to a hotel.</small></div></li>
+              <li><span class="bl-icon">🤝</span><div><strong data-i18n="Trade &amp; scheme">Trade &amp; scheme</strong><small data-i18n="Swap property, cash, and Get Out of Jail Free cards with your rivals on your turn.">Swap property, cash, and Get Out of Jail Free cards with your rivals on your turn.</small></div></li>
+              <li><span class="bl-icon">🏆</span><div><strong data-i18n="Win your way">Win your way</strong><small data-i18n="Quick formats crown the richest tycoon after the final round. Classic plays until one remains.">Quick formats crown the richest tycoon after the final round. Classic plays until one remains.</small></div></li>
             </ul>
           </div>
 
           <button class="btn btn-primary btn-xl btn-block" type="button" data-action="setup-start" id="btn-setup-start">
-            <span class="btn-main">Start game <span aria-hidden="true">🎲</span></span>
+            <span class="btn-main" data-i18n-html="Start game <span aria-hidden=&quot;true&quot;>🎲</span>">Start game <span aria-hidden="true">🎲</span></span>
             <span class="btn-sub" id="setup-start-sub">2 players ready</span>
           </button>
         </aside>
@@ -172,7 +183,7 @@
     </section>
 
     <!-- ============================== GAME ============================== -->
-    <section id="screen-game" class="screen game-screen" aria-label="Monopoly game" hidden>
+    <section id="screen-game" class="screen game-screen" aria-label="Monopoly game" data-i18n-aria-label="Monopoly game" hidden>
       <header class="game-header">
         <div class="brand-mini game-brand">
           <span class="brand-mark" aria-hidden="true">$</span>
@@ -183,32 +194,32 @@
           <div class="round-bar" aria-hidden="true"><i id="round-progress"></i></div>
         </div>
         <div class="header-actions">
-          <button class="icon-btn" type="button" data-action="toggle-sound" aria-label="Toggle sound" title="Toggle sound">🔊</button>
-          <button class="icon-btn" type="button" data-action="open-rules" aria-label="How to play" title="How to play">?</button>
-          <button class="icon-btn" type="button" data-action="open-menu" aria-label="Game menu" title="Game menu">☰</button>
+          <button class="icon-btn" type="button" data-action="toggle-sound" aria-label="Toggle sound" title="Toggle sound" data-i18n-aria-label="Toggle sound" data-i18n-title="Toggle sound">🔊</button>
+          <button class="icon-btn" type="button" data-action="open-rules" aria-label="How to play" title="How to play" data-i18n-aria-label="How to play" data-i18n-title="How to play">?</button>
+          <button class="icon-btn" type="button" data-action="open-menu" aria-label="Game menu" title="Game menu" data-i18n-aria-label="Game menu" data-i18n-title="Game menu">☰</button>
         </div>
       </header>
 
       <main class="game-layout">
-        <aside class="crew-panel panel" aria-label="Players">
+        <aside class="crew-panel panel" aria-label="Players" data-i18n-aria-label="Players">
           <div class="panel-heading">
-            <h2>Players</h2>
+            <h2 data-i18n="Players">Players</h2>
             <span class="panel-note" id="alive-count">2 in play</span>
           </div>
           <div id="crew-list" class="crew-list"></div>
         </aside>
 
-        <section class="board-column" aria-label="Game board">
+        <section class="board-column" aria-label="Game board" data-i18n-aria-label="Game board">
           <div class="board-wrap" id="board-wrap">
-            <div class="board" id="board" role="group" aria-label="Monopoly board — tap any tile for details"></div>
+            <div class="board" id="board" role="group" aria-label="Monopoly board — tap any tile for details" data-i18n-aria-label="Monopoly board — tap any tile for details"></div>
           </div>
         </section>
 
-        <aside class="control-panel panel" aria-label="Turn controls">
+        <aside class="control-panel panel" aria-label="Turn controls" data-i18n-aria-label="Turn controls">
           <div id="turn-console" class="turn-console"></div>
           <div class="log-section" id="log-section">
             <div class="log-head">
-              <h3><span aria-hidden="true">📜</span> Activity</h3>
+              <h3><span aria-hidden="true">📜</span> <span data-i18n="Activity">Activity</span></h3>
               <button class="text-btn" type="button" data-action="toggle-log" id="btn-log-toggle" aria-expanded="true">Hide</button>
             </div>
             <div id="log-list" class="log-list" aria-live="off"></div>
@@ -226,10 +237,13 @@
   <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
 
   <noscript>
-    <div class="noscript">Monopoly needs JavaScript enabled to run. It still works fully offline once loaded.</div>
+    <div class="noscript" data-i18n="Monopoly needs JavaScript enabled to run. It still works fully offline once loaded.">Monopoly needs JavaScript enabled to run. It still works fully offline once loaded.</div>
   </noscript>
 
   <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/locale-fr.js"></script>
+  <script src="js/locale-ar.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/app.js"></script>

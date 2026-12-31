@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Monopoly — right-to-left (Arabic) layout corrections.
+   Logical flow (flex/grid) flips automatically with dir="rtl"; these rules
+   fix the remaining physical left/right values.
+   ========================================================================== */
+
+/* The board itself is always laid out clockwise like a physical board.
+   Tile text follows RTL so Arabic names, prices and punctuation read naturally. */
+[dir="rtl"] #board { direction: ltr; }
+[dir="rtl"] #board .space,
+[dir="rtl"] #board .board-center { direction: rtl; }
+[dir="rtl"] #board .center-logo,
+[dir="rtl"] #board .center-badge { direction: ltr; }
+
+/* Latin brand wordmark must still read MONO-POLY left to right */
+[dir="rtl"] .hero-title { direction: ltr; justify-content: flex-end; }
+
+/* Shared */
+[dir="rtl"] .toast { text-align: right; }
+[dir="rtl"] .sub-header .icon-btn[data-action="setup-back"] { transform: scaleX(-1); }
+[dir="rtl"] .icon-btn[data-action="setup-back"]:active { transform: scaleX(-1) scale(0.94); }
+
+/* Setup */
+[dir="rtl"] .mode-option { text-align: right; }
+[dir="rtl"] .mode-radio { right: auto; left: 11px; }
+[dir="rtl"] .mode-name { padding-right: 0; padding-left: 18px; }
+[dir="rtl"] .setup-hint { text-align: right; }
+
+/* In-game panels */
+[dir="rtl"] .crew-card { padding: 10px 13px 9px 10px; }
+[dir="rtl"] .crew-card::before { left: auto; right: 0; }
+[dir="rtl"] .turn-cash { text-align: left; }
+[dir="rtl"] .log-list { padding-right: 0; padding-left: 3px; }
+[dir="rtl"] .log-head { padding: 0 3px 7px; }
+
+/* Modals: property deed */
+[dir="rtl"] .prop-close { right: auto; left: 16px; }
+[dir="rtl"] .prop-owner { padding: 4px 5px 4px 10px; }
+[dir="rtl"] .prop-owner.unowned { padding-left: 5px; padding-right: 10px; }
+[dir="rtl"] .rent-table td:first-child { border-radius: 0 9px 9px 0; color: var(--ink-2); }
+[dir="rtl"] .rent-table td:last-child { border-radius: 9px 0 0 9px; text-align: left; }
+
+/* Modals: rules / pause / results */
+[dir="rtl"] .rule-card ul { padding-left: 0; padding-right: 15px; }
+[dir="rtl"] .menu-item-btn { text-align: right; }
+[dir="rtl"] .results-list { text-align: right; }
+[dir="rtl"] .result-worth { text-align: left; }
+[dir="rtl"] .winner-pill { padding: 6px 6px 6px 13px; }
+
+/* Modals: debt / trade / manage */
+[dir="rtl"] .trade-props { padding-right: 0; padding-left: 2px; }
+[dir="rtl"] .trade-field input { direction: ltr; text-align: right; }
+[dir="rtl"] .trade-field label { text-align: right; }
+[dir="rtl"] .asset-head, [dir="rtl"] .asset-tags { text-align: right; }
+
+/* Keep numbers, prices and dice readable left-to-right inside RTL text */
+[dir="rtl"] .space-price,
+[dir="rtl"] .turn-cash strong,
+[dir="rtl"] .result-worth,
+[dir="rtl"] .rent-table td:last-child,
+[dir="rtl"] .asset-price { unicode-bidi: plaintext; }
+
+/* Decorative menu artwork keeps its composition */
+[dir="rtl"] .hero-art,
+[dir="rtl"] #starfield,
+[dir="rtl"] .space-glow { direction: ltr; }

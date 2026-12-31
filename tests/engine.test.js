@@ -578,3 +578,44 @@ test('data integrity: card effects are known and every space is reachable by dic
   const ids = new Set(D.CHANCE_CARDS.concat(D.CHEST_CARDS).map(c => c.id));
   assert.equal(ids.size, 32);
 });
+
+test('translator hook localises engine messages and re-localises pending rent and tax debts', () => {
+  const fr = { 'Rent at {0}': 'Loyer sur {0}', 'You are not in Jail.': 'Tu n’es pas en prison.' };
+  const translate = (lang) => (text, ...args) => {
+    const out = lang === 'fr' && fr[text] ? fr[text] : text;
+    return out.replace(/\{(\d+)\}/g, (m, i) => (args[Number(i)] == null ? m : String(args[Number(i)])));
+  };
+  const boardwalk = D.BOARD[39].name, luxury = D.BOARD[38].name;
+  try {
+    E.setTranslator(translate('fr'));
+    const s = makeGame(2, 'classic');
+    assert.equal(E.useJailCard(s).error, 'Tu n’es pas en prison.');
+
+    D.BOARD[39].name = 'Promenade Boardwalk';
+    s.phase = 'debt';
+    s.pendingDebt = { playerId: 0, amount: 50, reason: 'x', reasonKey: 'Rent at {0}', reasonArgs: ['Boardwalk'], reasonSpaceId: 39, creditorId: 1, after: { type: 'resume', phase: 'action' } };
+    E.localizeState(s);
+    assert.equal(s.pendingDebt.reason, 'Loyer sur Promenade Boardwalk');
+
+    // Switching back to English re-derives the English street name.
+    E.setTranslator(translate('en'));
+    D.BOARD[39].name = 'Boardwalk';
+    E.localizeState(s);
+    assert.equal(s.pendingDebt.reason, 'Rent at Boardwalk');
+
+    // Tax debts (no placeholder) follow the translated tax-space name too.
+    D.BOARD[38].name = 'Taxe de luxe';
+    s.pendingDebt = { playerId: 0, amount: 75, reason: 'Taxe de luxe', reasonKey: 'Taxe de luxe', reasonArgs: [], reasonSpaceId: 38, creditorId: null, after: { type: 'resume', phase: 'action' } };
+    E.setTranslator(translate('fr'));
+    E.localizeState(s);
+    assert.equal(s.pendingDebt.reason, 'Taxe de luxe');
+    D.BOARD[38].name = 'Luxury Tax';
+    E.setTranslator(translate('en'));
+    E.localizeState(s);
+    assert.equal(s.pendingDebt.reason, 'Luxury Tax');
+  } finally {
+    E.setTranslator(null);
+    D.BOARD[39].name = boardwalk;
+    D.BOARD[38].name = luxury;
+  }
+});
